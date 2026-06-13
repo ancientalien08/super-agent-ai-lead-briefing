@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CC Agent AI Lead Briefing</title>
+  <style>
+    :root {
+      --blue: #3f84ff;
+      --blue-dark: #2164e8;
+      --blue-soft: #edf4ff;
+      --ink: #1f2430;
+      --muted: #818899;
+      --line: #e8ebf1;
+      --panel: #ffffff;
+      --page: #f5f6fa;
+      --purple-card: #e9e6ff;
+      --purple-line: #c6befd;
+      --green: #2f9e5b;
+      --green-soft: #eaf8ef;
+      --red: #dd5b58;
+      --dark: #282a31;
+      --dark-line: #3d414d;
+      --audio-blue: #b8d3ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #4a4a4a;
+      color: var(--ink);
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      width: min(1366px, calc(100vw - 48px));
+      min-height: 880px;
+      margin: 8px auto;
+      background: var(--page);
+      overflow: hidden;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
+    }
+
+    .browser-bar {
+      height: 74px;
+      background: #eef4ff;
+      border-bottom: 1px solid #d9e0ee;
+      display: grid;
+      grid-template-rows: 32px 42px;
+      padding: 0 12px;
+    }
+
+    .browser-tabs {
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .browser-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .browser-dot.red {
+      background: #ff665f;
+    }
+
+    .browser-dot.yellow {
+      background: #ffbd2e;
+    }
+
+    .browser-dot.green {
+      background: #28c840;
+      margin-right: 10px;
+    }
+
+    .tab-chip {
+      height: 30px;
+      min-width: 150px;
+      max-width: 190px;
+      border-radius: 9px 9px 0 0;
+      background: #ffffff;
+      color: #3f4656;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-chip.active {
+      background: #ffffff;
+      color: #20283a;
+    }
+
+    .address-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      background: transparent;
+      color: #4b5568;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .address {
+      height: 31px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid #dbe2f0;
+      flex: 1 1 auto;
+      color: #2b3344;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .app-header {
+      height: 78px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+    }
+
+    .ozonetel {
+      color: #4e8eff;
+      font-size: 28px;
+      font-weight: 850;
+      letter-spacing: -0.2px;
+      position: relative;
+    }
+
+    .ozonetel::after {
+      content: "";
+      position: absolute;
+      right: -12px;
+      top: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #88e07a;
+    }
+
+    .agent-state {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-weight: 750;
+    }
+
+    .busy-pill {
+      min-height: 34px;
+      border: 2px solid #f1a04e;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      background: #fffaf4;
+      color: #2c3444;
+    }
+
+    .pause-mini {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #aeb5c2;
+      display: inline-grid;
+      place-items: center;
+      color: #7b8392;
+      font-size: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #fff4a8;
+      border: 1px solid #98db7a;
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      color: #3c3b19;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 86px 400px minmax(0, 1fr) 224px;
+      min-height: 728px;
+    }
+
+    .rail {
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      padding: 34px 0;
+    }
+
+    .rail button {
+      min-height: 82px;
+      border: 0;
+      background: transparent;
+      color: #a0a7b6;
+      font-size: 12px;
+      font-weight: 720;
+      display: grid;
+      place-items: center;
+      gap: 8px;
+    }
+
+    .rail-icon {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #aeb5c2;
+      border-radius: 4px;
+      color: #8b94a5;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .dialer {
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+    }
+
+    .dial-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 54px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dial-tabs button {
+      border: 0;
+      background: #f8f9fc;
+      color: #525d70;
+      font-size: 12px;
+      font-weight: 750;
+      border-right: 1px solid var(--line);
+    }
+
+    .dial-tabs button[aria-current="true"] {
+      color: var(--blue);
+      background: #ffffff;
+      border-bottom: 3px solid var(--blue);
+    }
+
+    .dial-title {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      border-bottom: 1px solid #f0f2f6;
+      font-size: 14px;
+      font-weight: 760;
+    }
+
+    .dot-grid {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: var(--blue-soft);
+      display: grid;
+      grid-template-columns: repeat(3, 4px);
+      grid-auto-rows: 4px;
+      gap: 4px;
+      place-content: center;
+    }
+
+    .dot-grid span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .current-call {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 82px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .contact-round {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #f4f7fc;
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      border: 1px solid #e7ebf4;
+    }
+
+    .masked-number {
+      font-weight: 850;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .campaign {
+      color: #3f4656;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .call-timer {
+      font-size: 14px;
+      font-weight: 780;
+      color: #252c3a;
+    }
+
+    .call-details {
+      height: 36px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #617087;
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .lead-picker {
+      padding: 18px;
+      border-bottom: 1px solid #f0f2f6;
+    }
+
+    .picker-label {
+      color: #6e7688;
+      font-size: 11px;
+      font-weight: 850;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .lead-select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #d9dee9;
+      border-radius: 5px;
+      background: #ffffff;
+      color: #273044;
+      font-weight: 740;
+      padding: 0 12px;
+    }
+
+    .queue-list {
+      display: grid;
+      gap: 8px;
+      padding: 14px 18px;
+      max-height: 248px;
+      overflow: auto;
+    }
+
+    .queue-card {
+      border: 1px solid #e8ebf1;
+      background: #ffffff;
+      border-radius: 5px;
+      min-height: 58px;
+      padding: 10px 12px;
+      text-align: left;
+      display: grid;
+      gap: 4px;
+    }
+
+    .queue-card.is-active {
+      border-color: #8cb8ff;
+      background: #f4f8ff;
+    }
+
+    .queue-card strong {
+      font-size: 13px;
+      color: #252d3f;
+    }
+
+    .queue-card span {
+      font-size: 11px;
+      color: #7a8496;
+      font-weight: 720;
+    }
+
+    .dial-pad {
+      margin: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 14px 12px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .dial-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      justify-items: center;
+    }
+
+    .round-tool {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid #dfe5f0;
+      background: #f8fafc;
+      color: #637084;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .round-tool.warn {
+      border-color: #e86767;
+      color: #e14c4b;
+      background: #fffafa;
+      position: relative;
+    }
+
+    .round-tool.warn small {
+      position: absolute;
+      bottom: -12px;
+      left: 0;
+      right: 0;
+      font-size: 9px;
+      color: #e14c4b;
+      font-weight: 750;
+    }
+
+    .call-button {
+      height: 42px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--red);
+      color: #ffffff;
+      font-weight: 850;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .crm {
+      min-width: 0;
+      background: #f7f8fb;
+      border-right: 1px solid var(--line);
+      position: relative;
+    }
+
+    .crm-tabs {
+      height: 32px;
+      background: #e7eaef;
+      display: flex;
+      align-items: stretch;
+      font-size: 12px;
+      font-weight: 760;
+      color: #3d4658;
+    }
+
+    .crm-tabs span {
+      min-width: 106px;
+      padding: 9px 14px 0;
+      border-right: 1px solid #d5dae4;
+    }
+
+    .crm-tabs .active {
+      background: #d7dce4;
+    }
+
+    .sub-nav {
+      height: 62px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 120px 180px minmax(0, 1fr) 170px;
+      align-items: center;
+      padding: 0 28px;
+      gap: 22px;
+      font-size: 14px;
+    }
+
+    .sub-nav a {
+      color: #286cff;
+      font-weight: 780;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .project-name {
+      color: #1f62ff;
+      font-size: 16px;
+      font-weight: 780;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .crm-scroll {
+      height: 634px;
+      overflow: auto;
+      padding: 18px 24px 40px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .section-card {
+      background: #ffffff;
+      border: 1px solid #f0f2f7;
+      min-height: 138px;
+      padding: 28px 30px;
+    }
+
+    .section-title {
+      margin: 0;
+      color: #252d3e;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .section-title small {
+      color: #687387;
+      font-size: 16px;
+      font-weight: 760;
+    }
+
+    .copy-link {
+      color: #2d6cff;
+      font-size: 11px;
+      font-weight: 760;
+      margin-top: 6px;
+    }
+
+    .ai-card {
+      background: var(--dark);
+      color: #ffffff;
+      border-radius: 7px;
+      border: 1px solid #343842;
+      padding: 20px 22px;
+      box-shadow: 0 10px 28px rgba(31, 36, 48, 0.18);
+    }
+
+    .ai-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .ai-title {
+      display: flex;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ai-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #38405f;
+      color: #bdd6ff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .ai-title h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .ai-title p {
+      margin: 5px 0 0;
+      color: #b6bdca;
+      line-height: 1.35;
+      font-size: 13px;
+      font-weight: 680;
+    }
+
+    .ai-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .primary-pill,
+    .listen-pill {
+      border: 0;
+      min-height: 44px;
+      border-radius: 999px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--audio-blue);
+      color: #111722;
+      font-weight: 850;
+    }
+
+    .primary-pill[disabled],
+    .listen-pill[disabled] {
+      cursor: not-allowed;
+      background: #3b3f4a;
+      color: #8992a4;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 0;
+      background: #373a43;
+      color: #c8cfdd;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 850;
+    }
+
+    .play-glyph {
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 10px solid currentColor;
+      margin-left: 2px;
+    }
+
+    .pause-glyph {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      position: relative;
+    }
+
+    .pause-glyph::before,
+    .pause-glyph::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .pause-glyph::before {
+      left: 1px;
+    }
+
+    .pause-glyph::after {
+      right: 1px;
+    }
+
+    .ai-progress {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .ai-progress.is-visible {
+      display: block;
+    }
+
+    .progress-track {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--dark-line);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--audio-blue);
+      border-radius: inherit;
+      transition: width 180ms linear;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #b6bdca;
+      font-size: 12px;
+      font-weight: 750;
+      margin-top: 8px;
+    }
+
+    .ai-empty {
+      border-top: 1px solid var(--dark-line);
+      margin-top: 18px;
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: #c8cfdd;
+      font-size: 13px;
+      font-weight: 690;
+    }
+
+    .status-pill {
+      min-height: 30px;
+      border-radius: 999px;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(85, 193, 129, 0.15);
+      color: #8ce3b0;
+      border: 1px solid rgba(140, 227, 176, 0.25);
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .brief-output {
+      display: none;
+      border-top: 1px solid var(--dark-line);
+      margin-top: 18px;
+      padding-top: 16px;
+    }
+
+    .brief-output.is-visible {
+      display: grid;
+      gap: 14px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .signal {
+      background: #30333d;
+      border: 1px solid #404653;
+      border-radius: 6px;
+      padding: 10px;
+      min-height: 70px;
+    }
+
+    .signal label {
+      display: block;
+      color: #aeb6c6;
+      font-size: 10px;
+      font-weight: 850;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .signal strong {
+      display: block;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+    }
+
+    .brief-box {
+      background: #30333d;
+      border: 1px solid #404653;
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 116px;
+    }
+
+    .brief-box h3 {
+      margin: 0 0 8px;
+      color: #aeb6c6;
+      font-size: 11px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .brief-box p,
+    .brief-box li {
+      color: #f2f4fa;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 650;
+    }
+
+    .brief-box p {
+      margin: 0;
+    }
+
+    .brief-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .field-grid {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 42px 84px;
+    }
+
+    .field {
+      min-height: 46px;
+      border-bottom: 1px solid #e7ebf1;
+      color: #a0a7b4;
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    .field strong {
+      display: block;
+      color: #252d3f;
+      font-size: 14px;
+      margin-top: 10px;
+      font-weight: 780;
+    }
+
+    .interest-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 24px;
+    }
+
+    .radio-option {
+      color: #374154;
+      font-size: 13px;
+      font-weight: 760;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .radio {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #cbd1dc;
+      background: #ffffff;
+    }
+
+    .right-panel {
+      background: #ffffff;
+      padding: 20px 18px;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--purple-card);
+      border: 1px solid var(--purple-line);
+      border-radius: 4px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 14px;
+    }
+
+    .info-item span,
+    .side-title span {
+      color: #6f7688;
+      font-size: 11px;
+      font-weight: 750;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .info-item strong,
+    .side-title strong {
+      color: #242c3e;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .side-heading {
+      color: #6e7688;
+      font-weight: 850;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .last-status {
+      background: var(--purple-card);
+      border: 1px solid var(--purple-line);
+      border-radius: 4px;
+      padding: 16px 18px;
+      font-weight: 850;
+    }
+
+    .history {
+      display: grid;
+      gap: 18px;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .history::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 9px;
+      bottom: 14px;
+      width: 2px;
+      background: #2d3546;
+    }
+
+    .history-item {
+      position: relative;
+    }
+
+    .history-item::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2d3546;
+    }
+
+    .history-item strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 850;
+      color: #202838;
+      margin-bottom: 5px;
+    }
+
+    .history-item span {
+      color: #697386;
+      font-size: 11px;
+      font-weight: 720;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #202633;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 760;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 20;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell {
+        width: 100vw;
+        margin: 0;
+      }
+
+      .workspace {
+        grid-template-columns: 72px minmax(300px, 0.8fr) minmax(520px, 1fr);
+      }
+
+      .right-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .browser-bar {
+        display: none;
+      }
+
+      .app-header {
+        height: auto;
+        min-height: 70px;
+        padding: 14px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .rail {
+        display: none;
+      }
+
+      .dialer {
+        border-right: 0;
+      }
+
+      .crm-scroll {
+        height: auto;
+      }
+
+      .sub-nav,
+      .field-grid,
+      .score-row,
+      .brief-grid,
+      .interest-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-top {
+        flex-direction: column;
+      }
+
+      .ai-actions {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <div class="browser-bar" aria-hidden="true">
+      <div class="browser-tabs">
+        <span class="browser-dot red"></span>
+        <span class="browser-dot yellow"></span>
+        <span class="browser-dot green"></span>
+        <span class="tab-chip">PD Sprint 3 - Prod.</span>
+        <span class="tab-chip">Call Audio Analysis</span>
+        <span class="tab-chip">RLG 15-16 May</span>
+        <span class="tab-chip">Anarock Retail</span>
+        <span class="tab-chip active">Agent Toolbar</span>
+      </div>
+      <div class="address-row">
+        <button class="nav-icon" type="button" aria-label="Back">&lt;</button>
+        <button class="nav-icon" type="button" aria-label="Forward">&gt;</button>
+        <button class="nav-icon" type="button" aria-label="Refresh">o</button>
+        <div class="address">agent.cloudagent.ozonetel.com/home</div>
+      </div>
+    </div>
+
+    <header class="app-header">
+      <div class="ozonetel">Ozonetel</div>
+      <div class="agent-state">
+        <div class="busy-pill"><span class="pause-mini">II</span> Busy <strong id="busyTimer">00:01:08</strong></div>
+        <span aria-hidden="true">!</span>
+        <div class="avatar">SS</div>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <aside class="rail" aria-label="Agent navigation">
+        <button type="button"><span class="rail-icon">P</span><span>Performance</span></button>
+        <button type="button"><span class="rail-icon">H</span><span>History</span></button>
+        <button type="button"><span class="rail-icon">I</span><span>Interaction<br>Hub</span></button>
+      </aside>
+
+      <aside class="dialer" aria-label="Manual dialing panel">
+        <nav class="dial-tabs" aria-label="Call mode">
+          <button type="button">Inbound</button>
+          <button type="button" aria-current="true">Manual</button>
+          <button type="button">Blended</button>
+        </nav>
+
+        <div class="dial-title">
+          <span class="dot-grid" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </span>
+          <span>Manual Dialing</span>
+        </div>
+
+        <div class="current-call">
+          <div class="contact-round" id="leftAvatar">S</div>
+          <div>
+            <div class="masked-number" id="maskedNumber">**********</div>
+            <div class="campaign">Campaign: <span id="campaignName">Sanskriti_test</span></div>
+          </div>
+          <div class="call-timer" id="callTimer">00:00:00</div>
+        </div>
+
+        <div class="call-details">
+          <span>Call details</span>
+          <span>v</span>
+        </div>
+
+        <div class="lead-picker">
+          <div class="picker-label">Select any lead before calling</div>
+          <select class="lead-select" id="leadSelect" aria-label="Select lead for briefing"></select>
+        </div>
+
+        <div class="queue-list" id="queueList" aria-label="Lead queue"></div>
+
+        <div class="dial-pad" aria-label="Dial controls">
+          <div class="dial-actions">
+            <button class="round-tool" type="button" aria-label="Transfer">Y</button>
+            <button class="round-tool" type="button" aria-label="Switch">=</button>
+            <button class="round-tool" type="button" aria-label="Hold">II</button>
+            <button class="round-tool warn" type="button" aria-label="Mute">M<small>02:58</small></button>
+            <button class="round-tool" type="button" aria-label="Dial pad">::</button>
+            <button class="round-tool warn" type="button" aria-label="Preview">oo</button>
+          </div>
+          <button class="call-button" type="button" id="callButton">Call lead after summary</button>
+        </div>
+      </aside>
+
+      <section class="crm" aria-label="Pop CRM">
+        <div class="crm-tabs">
+          <span>Performance</span>
+          <span class="active">Pop CRM x</span>
+        </div>
+
+        <nav class="sub-nav">
+          <div><strong>Leads</strong><br><a href="#">Leads</a></div>
+          <div><strong>Leads</strong><br>Project Information</div>
+          <div class="project-name" id="projectName">Project: CC 1 (Training CC)</div>
+          <a href="#">Show Call Options</a>
+        </nav>
+
+        <div class="crm-scroll">
+          <section class="section-card">
+            <h1 class="section-title">User Information - <small id="leadIdTitle">#10896001</small></h1>
+            <div class="copy-link">Copy Number</div>
+          </section>
+
+          <section class="ai-card" aria-labelledby="aiBriefTitle">
+            <div class="ai-top">
+              <div class="ai-title">
+                <span class="ai-logo" aria-hidden="true">AI</span>
+                <div>
+                  <h2 id="aiBriefTitle">AI Lead Briefing</h2>
+                  <p id="aiSubtitle">Generate the 30-second summary before calling this lead.</p>
+                </div>
+              </div>
+              <div class="ai-actions">
+                <span class="status-pill" id="summaryStatus"><span class="status-dot"></span>Not generated</span>
+                <button class="primary-pill" type="button" id="generateButton">Generate AI Summary</button>
+                <button class="listen-pill" type="button" id="listenButton" disabled><span class="play-glyph" aria-hidden="true"></span><span>Listen</span></button>
+                <button class="icon-button" type="button" id="pauseButton" aria-label="Pause briefing" disabled><span class="pause-glyph" aria-hidden="true"></span></button>
+              </div>
+            </div>
+
+            <div class="ai-progress" id="audioProgress" aria-label="Audio progress">
+              <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+              <div class="time-row"><span id="audioCurrent">0:00</span><span id="audioDuration">0:29</span></div>
+            </div>
+
+            <div class="ai-empty" id="emptyState">
+              <span>Briefing will combine calls, Genie chat, CC notes, CRM disposition, site visits, and inventory signals.</span>
+              <span id="voiceBadge">Indian female voice</span>
+            </div>
+
+            <div class="brief-output" id="briefOutput">
+              <div class="score-row">
+                <div class="signal"><label>Conversion</label><strong id="conversionScore">--</strong></div>
+                <div class="signal"><label>Intent</label><strong id="intentScore">--</strong></div>
+                <div class="signal"><label>Objection Risk</label><strong id="riskScore">--</strong></div>
+                <div class="signal"><label>Timeline</label><strong id="timelineValue">--</strong></div>
+              </div>
+
+              <div class="brief-grid">
+                <div class="brief-box">
+                  <h3>30-second agent brief</h3>
+                  <p id="briefText"></p>
+                </div>
+                <div class="brief-box">
+                  <h3>Talk track</h3>
+                  <ul id="talkTrack"></ul>
+                </div>
+                <div class="brief-box">
+                  <h3>Main blocker</h3>
+                  <p id="blockerText"></p>
+                </div>
+                <div class="brief-box">
+                  <h3>Recommended action</h3>
+                  <p id="actionText"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section-card">
+            <h2 class="section-title">Basic Details</h2>
+            <div class="field-grid">
+              <div class="field">Mobile Number<strong id="mobileField">+91 9399143729</strong></div>
+              <div class="field">Alternate Number<strong>+91</strong></div>
+              <div class="field">Salutation<strong id="salutationField">-</strong></div>
+              <div class="field">Full Name *<strong id="fullNameField">Sandip Kacharu Tarate</strong></div>
+              <div class="field">Email Address<strong id="emailField">******gmail.com</strong></div>
+              <div class="field">Owner<strong id="ownerField">ATLURI SRIKANTH</strong></div>
+            </div>
+          </section>
+
+          <section class="section-card">
+            <h2 class="section-title">Purchase Interest</h2>
+            <div class="interest-grid">
+              <span class="radio-option"><span class="radio"></span>Below 25 Lac</span>
+              <span class="radio-option"><span class="radio"></span>25 to 50 Lac</span>
+              <span class="radio-option"><span class="radio"></span>50 to 75 Lac</span>
+              <span class="radio-option"><span class="radio"></span>75 Lac to 1 Cr</span>
+              <span class="radio-option"><span class="radio"></span>1 to 1.25 Cr</span>
+              <span class="radio-option"><span class="radio"></span>1.25 to 1.50 Cr</span>
+              <span class="radio-option"><span class="radio"></span>1.50 to 2 Cr</span>
+              <span class="radio-option"><span class="radio"></span>2 to 2.5 Cr</span>
+              <span class="radio-option"><span class="radio"></span>2.5 to 3 Cr</span>
+              <span class="radio-option"><span class="radio"></span>3 to 4 Cr</span>
+              <span class="radio-option"><span class="radio"></span>4 to 5 Cr</span>
+              <span class="radio-option"><span class="radio"></span>5 to 6 Cr</span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="right-panel" aria-label="Lead status">
+        <section class="info-card">
+          <div class="side-title"><span>Created At</span><strong id="createdAt">Mon May 18 2026</strong></div>
+          <div class="info-grid">
+            <div class="info-item"><span>Lead Type</span><strong id="leadType">patchout</strong></div>
+            <div class="info-item"><span>Channel Id</span><strong>ozonetel</strong></div>
+            <div class="info-item"><span>Source</span><strong id="sourceField">19 estates</strong></div>
+            <div class="info-item"><span>Sub Source</span><strong id="subSourceField">estates_cp</strong></div>
+          </div>
+        </section>
+
+        <div class="side-heading">o Last Status</div>
+        <div class="last-status" id="lastStatus">In Call Center</div>
+
+        <div class="side-heading">o History</div>
+        <div class="history" id="historyList"></div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const leads = [
+      {
+        id: "10896001",
+        name: "Sandip Kacharu Tarate",
+        avatar: "S",
+        phone: "+91 9399143729",
+        masked: "**********",
+        email: "******gmail.com",
+        owner: "ATLURI SRIKANTH",
+        campaign: "Sanskriti_test",
+        project: "Pardha Greenscape",
+        requirement: "4 BHK",
+        budget: "INR 2.8 Cr to 3.2 Cr",
+        source: "19 estates",
+        subSource: "estates_cp",
+        leadType: "patchout",
+        createdAt: "Mon May 18 2026",
+        status: "In Call Center",
+        siteVisits: 2,
+        responseRate: 82,
+        callEngagement: 88,
+        followUpParticipation: 76,
+        budgetConfidence: "High",
+        buyingTimeline: "30 Days",
+        decisionStage: "Negotiation",
+        keyDecisionMaker: "Lead + Spouse",
+        objections: ["east-facing preference", "higher-floor availability"],
+        purchaseSignals: ["family decision call", "budget confirmed", "unit-specific shortlist"],
+        conversations: ["Genie captured price and location questions.", "Agent call confirmed spouse will join decision.", "CC note says customer wants current availability."],
+        inventory: "Higher-floor west-facing 4 BHK is available with premium view.",
+        history: [
+          ["Lead Created", "Mon May 18 2026"],
+          ["In Call Center", "Mon May 18 2026"],
+          ["Genie Chat", "Asked price, location, photos"],
+          ["Site Visit Done", "2 visits completed"]
+        ]
+      },
+      {
+        id: "10978362",
+        name: "Bhanupriya A",
+        avatar: "B",
+        phone: "+91 8888854572",
+        masked: "*****54572",
+        email: "bhanu****@gmail.com",
+        owner: "SHREYAS TANOJ",
+        campaign: "Channel_partner_test",
+        project: "The Akshara Valley Address",
+        requirement: "3 BHK",
+        budget: "INR 1.6 Cr to 1.9 Cr",
+        source: "channel partner",
+        subSource: "cp_referral",
+        leadType: "fresh",
+        createdAt: "Sun Jun 09 2026",
+        status: "Claimed",
+        siteVisits: 0,
+        responseRate: 36,
+        callEngagement: 20,
+        followUpParticipation: 22,
+        budgetConfidence: "Medium",
+        buyingTimeline: "60 Days",
+        decisionStage: "Discovery",
+        keyDecisionMaker: "Lead",
+        objections: ["call not connected"],
+        purchaseSignals: ["property inquiry"],
+        conversations: ["Lead claimed from channel partner source."],
+        inventory: "3 BHK inventory available, but requirement still needs qualification.",
+        history: [["Lead Created", "Today"], ["Claimed", "2 hours ago"]]
+      },
+      {
+        id: "10978361",
+        name: "Kavisha",
+        avatar: "K",
+        phone: "+91 7777708392",
+        masked: "*****08392",
+        email: "kav****@gmail.com",
+        owner: "Aman Kukreja",
+        campaign: "Digital_leads",
+        project: "Vanmaya - Agrante",
+        requirement: "Premium residences",
+        budget: "Budget not confirmed",
+        source: "99acres",
+        subSource: "digital",
+        leadType: "fresh",
+        createdAt: "Sun Jun 09 2026",
+        status: "Claimed",
+        siteVisits: 0,
+        responseRate: 32,
+        callEngagement: 18,
+        followUpParticipation: 10,
+        budgetConfidence: "Low",
+        buyingTimeline: "Unknown",
+        decisionStage: "Fresh",
+        keyDecisionMaker: "Lead",
+        objections: ["no call engagement"],
+        purchaseSignals: ["digital inquiry"],
+        conversations: ["Inquiry for premium residences, Sector 106, Gurgaon."],
+        inventory: "Inventory cannot be positioned until requirement and budget are confirmed.",
+        history: [["Lead Created", "Today"], ["Claimed", "2 hours ago"]]
+      },
+      {
+        id: "10978360",
+        name: "Poonam Chandel",
+        avatar: "P",
+        phone: "+91 9000022102",
+        masked: "*****22102",
+        email: "poon****@gmail.com",
+        owner: "Nagnath Gaikwad",
+        campaign: "Organic_calling",
+        project: "Runwal My City",
+        requirement: "2 BHK",
+        budget: "INR 95 L to 1.1 Cr",
+        source: "organic",
+        subSource: "digital",
+        leadType: "patchout",
+        createdAt: "Sun Jun 09 2026",
+        status: "Interested",
+        siteVisits: 0,
+        responseRate: 62,
+        callEngagement: 54,
+        followUpParticipation: 44,
+        budgetConfidence: "Medium",
+        buyingTimeline: "45 Days",
+        decisionStage: "Shortlisting",
+        keyDecisionMaker: "Lead + Parent",
+        objections: ["commute time", "visit date pending"],
+        purchaseSignals: ["budget discussion"],
+        conversations: ["Discussed 2 BHK availability and commute preference."],
+        inventory: "2 BHK options available; best next step is to lock visit slot.",
+        history: [["Lead Created", "Today"], ["Incoming Call", "3m connected"], ["Visit Pending", "No slot fixed"]]
+      },
+      {
+        id: "10960426",
+        name: "M Sahjreddy",
+        avatar: "M",
+        phone: "+91 9000007113",
+        masked: "*****07113",
+        email: "sahj****@gmail.com",
+        owner: "Siah",
+        campaign: "Amara_Deevyashakthi",
+        project: "Amara by Deevyashakthi",
+        requirement: "3 BHK",
+        budget: "INR 1.15 Cr to 1.35 Cr",
+        source: "whatsapp",
+        subSource: "genie_chat",
+        leadType: "patchout",
+        createdAt: "Wed Jun 03 2026",
+        status: "Qualified",
+        siteVisits: 1,
+        responseRate: 74,
+        callEngagement: 62,
+        followUpParticipation: 58,
+        budgetConfidence: "Medium",
+        buyingTimeline: "45 Days",
+        decisionStage: "Shortlisting",
+        keyDecisionMaker: "Lead",
+        objections: ["location feasibility", "photo request"],
+        purchaseSignals: ["price discussion", "location discussion", "photo request"],
+        conversations: ["Genie chat: customer asked Prices, Location, Photos.", "Genie shared price range and Gaganpahad location details."],
+        inventory: "3 BHK 1810-2235 sq.ft. inventory can be positioned around location connectivity.",
+        history: [["Genie Chat", "Asked prices"], ["Genie Chat", "Asked location"], ["Genie Chat", "Asked photos"]]
+      },
+      {
+        id: "10951980",
+        name: "Swati",
+        avatar: "S",
+        phone: "+91 9000057912",
+        masked: "*****57912",
+        email: "swati****@gmail.com",
+        owner: "Siah",
+        campaign: "Amara_Deevyashakthi",
+        project: "Amara by Deevyashakthi",
+        requirement: "3 BHK",
+        budget: "Budget to confirm",
+        source: "whatsapp",
+        subSource: "genie_chat",
+        leadType: "patchout",
+        createdAt: "Tue Jun 10 2026",
+        status: "Follow-up",
+        siteVisits: 0,
+        responseRate: 68,
+        callEngagement: 36,
+        followUpParticipation: 42,
+        budgetConfidence: "Low",
+        buyingTimeline: "Unknown",
+        decisionStage: "Discovery",
+        keyDecisionMaker: "Lead",
+        objections: ["price clarity", "location clarity", "photos requested"],
+        purchaseSignals: ["asked price", "asked location", "asked photos"],
+        conversations: ["Genie chat: customer asked Price, Location, Photos after WhatsApp follow-up."],
+        inventory: "Show amenities and unit photos first, then qualify budget.",
+        history: [["WhatsApp Follow-up", "No reply first"], ["Genie Chat", "Asked price"], ["Genie Chat", "Asked photos"]]
+      },
+      {
+        id: "10964011",
+        name: "Faishal Mansoori",
+        avatar: "F",
+        phone: "+91 9111143910",
+        masked: "*****43910",
+        email: "fai****@gmail.com",
+        owner: "CC Team",
+        campaign: "RLG_Lead_Nurture",
+        project: "Lodha Amara",
+        requirement: "2 BHK",
+        budget: "INR 1.2 Cr to 1.5 Cr",
+        source: "digital",
+        subSource: "paid_campaign",
+        leadType: "patchout",
+        createdAt: "Fri Jun 05 2026",
+        status: "Follow-up",
+        siteVisits: 1,
+        responseRate: 58,
+        callEngagement: 46,
+        followUpParticipation: 52,
+        budgetConfidence: "Medium",
+        buyingTimeline: "60 Days",
+        decisionStage: "Discovery",
+        keyDecisionMaker: "Lead + Spouse",
+        objections: ["parking cost", "maintenance charges"],
+        purchaseSignals: ["budget discussion", "family discussion"],
+        conversations: ["Agent call covered budget and parking cost concern."],
+        inventory: "Position compact 2 BHK and clarify maintenance before asking for second visit.",
+        history: [["Lead Created", "5 Jun 2026"], ["Site Visit", "1 visit"], ["Follow-up Due", "Today"]]
+      },
+      {
+        id: "10973122",
+        name: "Padma",
+        avatar: "P",
+        phone: "+91 9222251107",
+        masked: "*****51107",
+        email: "pad****@gmail.com",
+        owner: "CC Team",
+        campaign: "Runwal_CP",
+        project: "Runwal My City",
+        requirement: "1.5 BHK",
+        budget: "INR 70 L to 85 L",
+        source: "channel partner",
+        subSource: "cp_referral",
+        leadType: "fresh",
+        createdAt: "Sat Jun 06 2026",
+        status: "Qualified",
+        siteVisits: 1,
+        responseRate: 71,
+        callEngagement: 64,
+        followUpParticipation: 58,
+        budgetConfidence: "Medium",
+        buyingTimeline: "45 Days",
+        decisionStage: "Shortlisting",
+        keyDecisionMaker: "Lead + Parent",
+        objections: ["loan eligibility"],
+        purchaseSignals: ["budget discussion", "family discussion", "site visit"],
+        conversations: ["CC note: customer asked EMI and possession timeline."],
+        inventory: "Position loan support and ready tower availability.",
+        history: [["Lead Created", "6 Jun 2026"], ["Qualified", "Budget discussed"], ["Visit Done", "Family joined"]]
+      },
+      {
+        id: "10977881",
+        name: "Vasu",
+        avatar: "V",
+        phone: "+91 9333367890",
+        masked: "*****67890",
+        email: "vasu****@gmail.com",
+        owner: "CC Team",
+        campaign: "Digital_Retargeting",
+        project: "EP Kumar Park Residency",
+        requirement: "2 BHK",
+        budget: "INR 1.1 Cr to 1.3 Cr",
+        source: "digital",
+        subSource: "retargeting",
+        leadType: "patchout",
+        createdAt: "Fri Jun 12 2026",
+        status: "Interested",
+        siteVisits: 0,
+        responseRate: 66,
+        callEngagement: 58,
+        followUpParticipation: 50,
+        budgetConfidence: "Medium",
+        buyingTimeline: "60 Days",
+        decisionStage: "Shortlisting",
+        keyDecisionMaker: "Lead",
+        objections: ["floor preference"],
+        purchaseSignals: ["unit-specific discussion", "budget discussion"],
+        conversations: ["Asked about 2 BHK lower-floor units and pricing."],
+        inventory: "Lower-floor 2 BHK is limited; use availability urgency.",
+        history: [["Lead Created", "12 Jun 2026"], ["Interested", "Unit preference shared"]]
+      },
+      {
+        id: "10978890",
+        name: "Sandeep",
+        avatar: "S",
+        phone: "+91 9444410101",
+        masked: "*****10101",
+        email: "sand****@gmail.com",
+        owner: "CC Team",
+        campaign: "Organic",
+        project: "Pardha Greenscape",
+        requirement: "4 BHK",
+        budget: "INR 3 Cr to 3.4 Cr",
+        source: "organic",
+        subSource: "website",
+        leadType: "patchout",
+        createdAt: "Thu Jun 11 2026",
+        status: "Negotiation",
+        siteVisits: 2,
+        responseRate: 78,
+        callEngagement: 84,
+        followUpParticipation: 70,
+        budgetConfidence: "High",
+        buyingTimeline: "30 Days",
+        decisionStage: "Negotiation",
+        keyDecisionMaker: "Lead + Spouse",
+        objections: ["discount expectation", "clubhouse view"],
+        purchaseSignals: ["budget confirmed", "unit-specific discussion", "family discussion"],
+        conversations: ["Agent note: customer asked for final price and clubhouse-facing inventory."],
+        inventory: "Clubhouse-view option is available but should be framed as scarce.",
+        history: [["Site Visit", "2 visits"], ["Negotiation", "Final price asked"], ["Follow-up", "Today"]]
+      }
+    ];
+
+    const leadSelect = document.getElementById("leadSelect");
+    const queueList = document.getElementById("queueList");
+    const toast = document.getElementById("toast");
+    const audio = typeof Audio === "function" ? new Audio() : null;
+    let selectedLeadId = leads[0].id;
+    let summaryGenerated = false;
+    let currentBriefing = null;
+    let progressTimer = null;
+    let audioObjectUrl = null;
+    let audioSeconds = 29;
+    let elapsed = 0;
+
+    const els = {
+      leftAvatar: document.getElementById("leftAvatar"),
+      maskedNumber: document.getElementById("maskedNumber"),
+      campaignName: document.getElementById("campaignName"),
+      callTimer: document.getElementById("callTimer"),
+      projectName: document.getElementById("projectName"),
+      leadIdTitle: document.getElementById("leadIdTitle"),
+      mobileField: document.getElementById("mobileField"),
+      fullNameField: document.getElementById("fullNameField"),
+      emailField: document.getElementById("emailField"),
+      ownerField: document.getElementById("ownerField"),
+      createdAt: document.getElementById("createdAt"),
+      leadType: document.getElementById("leadType"),
+      sourceField: document.getElementById("sourceField"),
+      subSourceField: document.getElementById("subSourceField"),
+      lastStatus: document.getElementById("lastStatus"),
+      historyList: document.getElementById("historyList"),
+      generateButton: document.getElementById("generateButton"),
+      listenButton: document.getElementById("listenButton"),
+      pauseButton: document.getElementById("pauseButton"),
+      summaryStatus: document.getElementById("summaryStatus"),
+      aiSubtitle: document.getElementById("aiSubtitle"),
+      emptyState: document.getElementById("emptyState"),
+      briefOutput: document.getElementById("briefOutput"),
+      progress: document.getElementById("audioProgress"),
+      progressBar: document.getElementById("progressBar"),
+      audioCurrent: document.getElementById("audioCurrent"),
+      audioDuration: document.getElementById("audioDuration"),
+      conversionScore: document.getElementById("conversionScore"),
+      intentScore: document.getElementById("intentScore"),
+      riskScore: document.getElementById("riskScore"),
+      timelineValue: document.getElementById("timelineValue"),
+      briefText: document.getElementById("briefText"),
+      talkTrack: document.getElementById("talkTrack"),
+      blockerText: document.getElementById("blockerText"),
+      actionText: document.getElementById("actionText"),
+      voiceBadge: document.getElementById("voiceBadge"),
+      callButton: document.getElementById("callButton")
+    };
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
+    }
+
+    function getLead() {
+      return leads.find((lead) => lead.id === selectedLeadId) || leads[0];
+    }
+
+    function clamp(value) {
+      return Math.max(0, Math.min(98, Math.round(value)));
+    }
+
+    function mapped(value, map, fallback) {
+      return map[value] ?? fallback;
+    }
+
+    function scoreBreakdown(lead) {
+      const siteVisitLift = Math.min(24, lead.siteVisits * 8);
+      const interestScore = clamp(
+        lead.responseRate * 0.32 +
+        lead.callEngagement * 0.32 +
+        lead.followUpParticipation * 0.22 +
+        siteVisitLift
+      );
+      const budgetScore = mapped(lead.budgetConfidence, { High: 90, Medium: 60, Low: 30 }, 42);
+      const timelineScore = mapped(lead.buyingTimeline, { "30 Days": 90, "45 Days": 72, "60 Days": 58, Unknown: 24 }, 45);
+      const stageScore = mapped(lead.decisionStage, { Negotiation: 92, Shortlisting: 74, Discovery: 45, Fresh: 30 }, 45);
+      const decisionMakerScore = /spouse|parent|family/i.test(lead.keyDecisionMaker) ? 86 : 62;
+      const purchaseSignalScore = Math.min(90, 50 + lead.purchaseSignals.length * 10);
+      const purchaseScore = clamp(
+        budgetScore * 0.28 +
+        timelineScore * 0.24 +
+        stageScore * 0.24 +
+        purchaseSignalScore * 0.14 +
+        decisionMakerScore * 0.10
+      );
+
+      let objectionRisk = Math.min(40, lead.objections.length * 12);
+      if (lead.budgetConfidence === "Low") objectionRisk += 10;
+      if (lead.buyingTimeline === "Unknown") objectionRisk += 14;
+      if (/not found|not connected/i.test(lead.status)) objectionRisk += 10;
+      if (!lead.siteVisits && !/interested|booking|qualified|negotiation/i.test(lead.status)) objectionRisk += 5;
+      objectionRisk = Math.min(80, objectionRisk);
+
+      const conversion = clamp(interestScore * 0.42 + purchaseScore * 0.48 + 10 - objectionRisk * 0.45);
+      return { interestScore, purchaseScore, objectionRisk, conversion };
+    }
+
+    function estimateSeconds(text) {
+      return Math.max(20, Math.min(30, Math.round(text.trim().split(/\s+/).length / 2.55)));
+    }
+
+    function formatDuration(seconds) {
+      const rounded = Math.max(0, Math.round(seconds || 0));
+      return `0:${String(rounded).padStart(2, "0")}`;
+    }
+
+    function buildBriefing(lead) {
+      const scores = scoreBreakdown(lead);
+      const highIntent = scores.conversion >= 70;
+      const blocker = lead.objections.length ? lead.objections.join(" and ") : "no clear blocker captured";
+      const snapshot = highIntent
+        ? `${lead.name} is a high-intent ${lead.requirement} buyer for ${lead.project}. The lead has ${lead.siteVisits} site visit${lead.siteVisits === 1 ? "" : "s"}, ${lead.budgetConfidence.toLowerCase()} budget confidence, and is in ${lead.decisionStage.toLowerCase()} stage.`
+        : `${lead.name} is still being qualified for ${lead.requirement} at ${lead.project}. The call should confirm budget, requirement, and decision timeline before pushing inventory.`;
+      const action = highIntent
+        ? `Open with ${lead.inventory} Confirm ${lead.keyDecisionMaker.toLowerCase()} alignment and ask for the next decision window.`
+        : `Use the call to qualify budget and timeline, then move the lead to a visit or agent callback.`;
+      const script = `Hi, here is the lead briefing. ${lead.name} is interested in ${lead.requirement} at ${lead.project}. ${snapshot} Main blocker is ${blocker}. Recommended action: ${action} Conversion probability is ${scores.conversion} percent.`;
+      const talkTrack = highIntent
+        ? ["Confirm decision-maker availability", "Lead with matched inventory", "Create urgency around availability"]
+        : ["Confirm active requirement", "Ask budget and timeline", "Move to visit or agent callback"];
+      return { scores, snapshot, blocker, action, script, talkTrack };
+    }
+
+    function resetAudio() {
+      window.clearInterval(progressTimer);
+      progressTimer = null;
+      elapsed = 0;
+      els.progressBar.style.width = "0%";
+      els.audioCurrent.textContent = "0:00";
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      if (audioObjectUrl) {
+        URL.revokeObjectURL(audioObjectUrl);
+        audioObjectUrl = null;
+      }
+      els.listenButton.innerHTML = '<span class="play-glyph" aria-hidden="true"></span><span>Listen</span>';
+      els.pauseButton.disabled = true;
+    }
+
+    function resetBriefingState() {
+      summaryGenerated = false;
+      currentBriefing = null;
+      resetAudio();
+      els.summaryStatus.innerHTML = '<span class="status-dot"></span>Not generated';
+      els.aiSubtitle.textContent = "Generate the 30-second summary before calling this lead.";
+      els.emptyState.style.display = "flex";
+      els.briefOutput.classList.remove("is-visible");
+      els.progress.classList.remove("is-visible");
+      els.generateButton.disabled = false;
+      els.generateButton.textContent = "Generate AI Summary";
+      els.listenButton.disabled = true;
+      els.callButton.textContent = "Call lead after summary";
+    }
+
+    function renderLead() {
+      const lead = getLead();
+      els.leftAvatar.textContent = lead.avatar;
+      els.maskedNumber.textContent = lead.masked;
+      els.campaignName.textContent = lead.campaign;
+      els.projectName.textContent = `Project: ${lead.project}`;
+      els.leadIdTitle.textContent = `#${lead.id}`;
+      els.mobileField.textContent = lead.phone;
+      els.fullNameField.textContent = lead.name;
+      els.emailField.textContent = lead.email;
+      els.ownerField.textContent = lead.owner;
+      els.createdAt.textContent = lead.createdAt;
+      els.leadType.textContent = lead.leadType;
+      els.sourceField.textContent = lead.source;
+      els.subSourceField.textContent = lead.subSource;
+      els.lastStatus.textContent = lead.status;
+      els.historyList.innerHTML = lead.history.map(([title, meta]) => `<div class="history-item"><strong>${title}</strong><span>${meta}</span></div>`).join("");
+      Array.from(queueList.querySelectorAll(".queue-card")).forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.leadId === selectedLeadId);
+      });
+      leadSelect.value = selectedLeadId;
+      resetBriefingState();
+    }
+
+    function renderLeadOptions() {
+      leadSelect.innerHTML = leads.map((lead) => `<option value="${lead.id}">${lead.name} - ${lead.project}</option>`).join("");
+      queueList.innerHTML = leads.map((lead) => `
+        <button class="queue-card ${lead.id === selectedLeadId ? "is-active" : ""}" type="button" data-lead-id="${lead.id}">
+          <strong>${lead.name}</strong>
+          <span>${lead.requirement} | ${lead.project}</span>
+        </button>
+      `).join("");
+    }
+
+    async function generateSummary() {
+      const lead = getLead();
+      els.generateButton.disabled = true;
+      els.generateButton.textContent = "Generating";
+      els.summaryStatus.innerHTML = '<span class="status-dot"></span>Reading sources';
+      els.aiSubtitle.textContent = "Aggregating Genie chats, calls, CC notes, CRM history, visits, and inventory.";
+      await new Promise((resolve) => window.setTimeout(resolve, 650));
+
+      const briefing = buildBriefing(lead);
+      currentBriefing = briefing;
+      summaryGenerated = true;
+      audioSeconds = estimateSeconds(briefing.script);
+      els.audioDuration.textContent = formatDuration(audioSeconds);
+      els.conversionScore.textContent = `${briefing.scores.conversion}%`;
+      els.intentScore.textContent = `${briefing.scores.interestScore}`;
+      els.riskScore.textContent = `${briefing.scores.objectionRisk}`;
+      els.timelineValue.textContent = lead.buyingTimeline;
+      els.briefText.textContent = briefing.snapshot;
+      els.blockerText.textContent = briefing.blocker;
+      els.actionText.textContent = briefing.action;
+      els.talkTrack.innerHTML = briefing.talkTrack.map((item) => `<li>${item}</li>`).join("");
+      els.emptyState.style.display = "none";
+      els.briefOutput.classList.add("is-visible");
+      els.progress.classList.add("is-visible");
+      els.listenButton.disabled = false;
+      els.generateButton.textContent = "Regenerate";
+      els.generateButton.disabled = false;
+      els.summaryStatus.innerHTML = '<span class="status-dot"></span>Ready before call';
+      els.aiSubtitle.textContent = "Summary generated. Agent can listen, read, then call.";
+      els.callButton.textContent = "Call lead";
+      showToast("AI summary generated for this lead.");
+    }
+
+    function startProgress(reader) {
+      window.clearInterval(progressTimer);
+      progressTimer = window.setInterval(() => {
+        const current = typeof reader === "function" ? reader() : elapsed + 0.2;
+        elapsed = Number.isFinite(current) ? current : elapsed + 0.2;
+        els.audioCurrent.textContent = formatDuration(elapsed);
+        els.progressBar.style.width = `${Math.min(100, (elapsed / Math.max(1, audioSeconds)) * 100)}%`;
+        if (elapsed >= audioSeconds) {
+          window.clearInterval(progressTimer);
+          progressTimer = null;
+          els.listenButton.innerHTML = '<span class="play-glyph" aria-hidden="true"></span><span>Listen</span>';
+          els.pauseButton.disabled = true;
+        }
+      }, 200);
+    }
+
+    async function listenSummary() {
+      if (!currentBriefing) {
+        await generateSummary();
+      }
+
+      els.listenButton.disabled = true;
+      els.listenButton.innerHTML = '<span class="play-glyph" aria-hidden="true"></span><span>Loading</span>';
+
+      try {
+        if (audio && !audioObjectUrl) {
+          const response = await fetch("/api/lead-briefing-audio", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              leadId: getLead().id,
+              customerName: getLead().name,
+              text: currentBriefing.script
+            })
+          });
+          if (!response.ok) {
+            throw new Error("Voice endpoint unavailable");
+          }
+          const blob = await response.blob();
+          audioObjectUrl = URL.createObjectURL(blob);
+          audio.src = audioObjectUrl;
+        }
+
+        if (audio && audioObjectUrl) {
+          await audio.play();
+          audioSeconds = Number.isFinite(audio.duration) && audio.duration > 0 ? Math.min(30, Math.max(20, audio.duration)) : audioSeconds;
+          els.audioDuration.textContent = formatDuration(audioSeconds);
+          startProgress(() => audio.currentTime);
+        } else if ("speechSynthesis" in window) {
+          const utterance = new SpeechSynthesisUtterance(currentBriefing.script);
+          utterance.rate = 1.04;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+          startProgress();
+        }
+
+        els.listenButton.disabled = false;
+        els.listenButton.innerHTML = '<span class="play-glyph" aria-hidden="true"></span><span>Resume</span>';
+        els.pauseButton.disabled = false;
+        els.summaryStatus.innerHTML = '<span class="status-dot"></span>Playing';
+      } catch (error) {
+        els.listenButton.disabled = false;
+        els.listenButton.innerHTML = '<span class="play-glyph" aria-hidden="true"></span><span>Listen</span>';
+        showToast("Voice unavailable. Text summary is ready.");
+      }
+    }
+
+    function pauseSummary() {
+      window.clearInterval(progressTimer);
+      progressTimer = null;
+      if (audio) {
+        audio.pause();
+      }
+      if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.pause();
+      }
+      els.pauseButton.disabled = true;
+      els.listenButton.disabled = false;
+      els.summaryStatus.innerHTML = '<span class="status-dot"></span>Paused';
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+      els.callTimer.textContent = `00:${minutes}:${seconds}`;
+    }
+
+    leadSelect.addEventListener("change", (event) => {
+      selectedLeadId = event.target.value;
+      renderLead();
+    });
+
+    queueList.addEventListener("click", (event) => {
+      const card = event.target.closest(".queue-card");
+      if (!card) return;
+      selectedLeadId = card.dataset.leadId;
+      renderLead();
+    });
+
+    els.generateButton.addEventListener("click", generateSummary);
+    els.listenButton.addEventListener("click", listenSummary);
+    els.pauseButton.addEventListener("click", pauseSummary);
+    els.callButton.addEventListener("click", () => {
+      if (!summaryGenerated) {
+        showToast("Generate the AI summary before calling this lead.");
+        return;
+      }
+      showToast(`Calling ${getLead().name}.`);
+    });
+
+    renderLeadOptions();
+    renderLead();
+    updateClock();
+    window.setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

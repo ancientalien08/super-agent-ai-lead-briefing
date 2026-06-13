@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+
+# Local app/runtime noise
+node_modules/
+work/node_modules
+.DS_Store
+
+# Office lock files
+~$*
+outputs/~$*
+
+# Presentation build scratch; final PPTX stays in outputs/
+outputs/manual-*/

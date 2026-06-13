@@ -1,0 +1,11 @@
+{
+  "name": "super-agent-ai-lead-briefing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node outputs/elevenlabs-tts-proxy.mjs",
+    "demo": "node outputs/elevenlabs-tts-proxy.mjs"
+  }
+}
+

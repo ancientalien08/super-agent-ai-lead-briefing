@@ -1,0 +1,2478 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANAROCK Lead Briefing Prototype</title>
+  <style>
+    :root {
+      --purple: #443bb0;
+      --purple-dark: #35308f;
+      --purple-soft: #ecebff;
+      --purple-line: #766dff;
+      --orange: #e6784e;
+      --orange-soft: #fde9e1;
+      --green: #3f9360;
+      --green-soft: #e4f6ec;
+      --red: #d95b3d;
+      --red-soft: #fde7df;
+      --ink: #252a35;
+      --muted: #7d8798;
+      --line: #e4e7ee;
+      --page: #eef0f5;
+      --panel: #ffffff;
+      --chip: #f7f8fb;
+      --shadow: 0 18px 42px rgba(38, 45, 69, 0.14);
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      letter-spacing: 0;
+    }
+
+    html,
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+    }
+
+    body.drawer-open {
+      overflow: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .top-nav {
+      height: 58px;
+      background: var(--purple);
+      color: #ffffff;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr) auto;
+      align-items: stretch;
+      padding: 0 16px;
+      box-shadow: 0 2px 8px rgba(28, 25, 80, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .workspace {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 14px;
+    }
+
+    .app-grid {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .app-grid span {
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .workspace-title {
+      min-width: 0;
+      line-height: 1.1;
+    }
+
+    .workspace-title strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 750;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .workspace-title small {
+      display: block;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .nav-tabs button {
+      min-width: 74px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 650;
+      border-bottom: 3px solid transparent;
+    }
+
+    .nav-tabs button[aria-current="page"] {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    .beta {
+      margin-left: 4px;
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--purple);
+      font-size: 11px;
+      padding: 1px 5px;
+      font-weight: 800;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      display: inline-grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .profile {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .filter-band {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .filter-inner,
+    .main-inner {
+      width: min(1450px, calc(100vw - 48px));
+      margin: 0 auto;
+    }
+
+    .filter-inner {
+      padding: 22px 0 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-button,
+    .more-filter,
+    .search-select,
+    .search-input {
+      min-height: 46px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 0 22px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .more-filter {
+      color: var(--purple-line);
+      border-color: var(--purple-line);
+      min-width: 150px;
+    }
+
+    .search {
+      margin-left: auto;
+      display: flex;
+      min-width: 390px;
+    }
+
+    .search-select {
+      border-radius: 4px 0 0 4px;
+      min-width: 120px;
+      background: #f7f8fb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .search-input {
+      border-left: 0;
+      border-radius: 0 4px 4px 0;
+      flex: 1;
+      background: #f7f8fb;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mandate-chip {
+      min-height: 34px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--purple-soft);
+      color: #6258ff;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .main {
+      background: var(--page);
+      min-height: calc(100vh - 58px);
+      padding: 24px 0 50px;
+    }
+
+    .owner-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .owner-label {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .owner-chip {
+      min-height: 44px;
+      border: 0;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 8px 20px rgba(38, 45, 69, 0.1);
+      padding: 0 24px;
+      color: var(--ink);
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .owner-chip span {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .list-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .list-heading h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 760;
+    }
+
+    .action-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .round-action {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #6f78ff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(38, 45, 69, 0.08);
+    }
+
+    .round-action.muted {
+      background: #dfe2e8;
+      color: #9aa3b3;
+    }
+
+    .round-action.genie {
+      background: var(--purple);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .lead-tabs {
+      height: 78px;
+      background: #ffffff;
+      border: 1px solid #edf0f4;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+
+    .lead-tabs button {
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      min-width: max-content;
+      padding: 0 18px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 720;
+    }
+
+    .lead-tabs button[aria-current="true"] {
+      color: #665cff;
+      border-bottom-color: #665cff;
+    }
+
+    .lead-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .lead-row {
+      width: 100%;
+      min-height: 150px;
+      border: 1px solid #edf0f4;
+      background: #ffffff;
+      padding: 26px 32px;
+      display: grid;
+      grid-template-columns: minmax(300px, 1.25fr) minmax(150px, 0.7fr) minmax(180px, 0.85fr) minmax(160px, 0.7fr) minmax(160px, 0.7fr);
+      gap: 24px;
+      align-items: start;
+      text-align: left;
+    }
+
+    .lead-row:hover,
+    .lead-row.is-selected {
+      border-color: #c9c6ff;
+      box-shadow: 0 10px 28px rgba(68, 59, 176, 0.08);
+    }
+
+    .lead-person {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .avatar.green {
+      background: var(--green);
+    }
+
+    .lead-name-line {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      margin-bottom: 18px;
+    }
+
+    .lead-name-line strong {
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .agent-tag {
+      border-radius: 3px;
+      background: #f2f3f7;
+      color: #7d8798;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .lead-meta {
+      color: #7d8798;
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 680;
+    }
+
+    .lead-meta .source {
+      color: #a0a7b5;
+      font-weight: 650;
+    }
+
+    .cell-label {
+      display: block;
+      color: #a0a7b5;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+      flex: 0 0 auto;
+    }
+
+    .call-info {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      min-height: 28px;
+    }
+
+    .event-state {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 14px;
+      color: var(--red);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .alert-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--red-soft);
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .event-state a {
+      color: #665cff;
+      text-decoration: none;
+      display: block;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .property-line {
+      grid-column: 2 / -1;
+      color: #a0a7b5;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+      border-top: 1px dashed #edf0f4;
+      padding-top: 12px;
+      margin-top: 10px;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 58px 0 0;
+      background: rgba(37, 42, 53, 0.42);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+
+    body.drawer-open .backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .close-drawer {
+      position: fixed;
+      z-index: 55;
+      top: 82px;
+      right: 590px;
+      width: 48px;
+      height: 48px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 34px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(37, 42, 53, 0.18);
+    }
+
+    body.drawer-open .close-drawer {
+      display: flex;
+    }
+
+    .lead-drawer {
+      position: fixed;
+      top: 58px;
+      right: 0;
+      width: 570px;
+      height: calc(100vh - 58px);
+      background: #ffffff;
+      z-index: 50;
+      transform: translateX(100%);
+      transition: transform 180ms ease;
+      overflow-y: auto;
+      box-shadow: -12px 0 28px rgba(37, 42, 53, 0.12);
+    }
+
+    body.drawer-open .lead-drawer {
+      transform: translateX(0);
+    }
+
+    .drawer-hero {
+      min-height: 118px;
+      background: var(--orange);
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      padding: 26px 34px;
+    }
+
+    .drawer-hero::before,
+    .drawer-hero::after {
+      content: "";
+      position: absolute;
+      width: 330px;
+      height: 150px;
+      border-radius: 80px;
+      background: rgba(164, 75, 42, 0.18);
+      transform: rotate(-6deg);
+      right: 58px;
+      top: 14px;
+    }
+
+    .drawer-hero::after {
+      width: 240px;
+      height: 120px;
+      right: -70px;
+      top: 74px;
+      background: rgba(164, 75, 42, 0.2);
+    }
+
+    .drawer-hero p {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .drawer-menu {
+      position: absolute;
+      right: 28px;
+      top: 24px;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .drawer-profile {
+      padding: 0 34px 28px;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .drawer-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--orange);
+      border: 3px solid #ffffff;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 850;
+      margin-top: -31px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .drawer-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .drawer-profile h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 820;
+    }
+
+    .drawer-project {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .transfer {
+      border-radius: 3px;
+      background: #f6f7fa;
+      color: #7d8798;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .drawer-contact {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      margin-top: 26px;
+    }
+
+    .drawer-contact strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .drawer-contact span {
+      display: block;
+      color: #7d8798;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .drawer-tabs {
+      min-height: 78px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .drawer-tabs button {
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .drawer-tabs button[aria-current="true"] {
+      color: #665cff;
+      border-bottom-color: #665cff;
+    }
+
+    .drawer-content {
+      background: #f7f8fb;
+      padding: 28px 34px 44px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .drawer-section-title {
+      color: #7d8798;
+      font-size: 16px;
+      font-weight: 760;
+      margin: 0;
+    }
+
+    .history-card {
+      background: #ffffff;
+      border: 1px solid #edf0f4;
+      border-radius: 3px;
+      padding: 18px 22px;
+    }
+
+    .brief-card {
+      background: #ffffff;
+      border: 1px solid #edf0f4;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .catchup-player {
+      background: #282a31;
+      color: #f7f8ff;
+      padding: 20px 22px 22px;
+    }
+
+    .catchup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .catchup-copy {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .brief-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brief-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #38405f;
+      color: #a9c5ff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .brief-title h3 {
+      margin: 0;
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 820;
+    }
+
+    .catchup-subtitle {
+      margin: 4px 0 0;
+      color: #b7bdc9;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+
+    .freshness {
+      color: #9ea5b3;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .catchup-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .ready-pill {
+      border-radius: 999px;
+      background: rgba(85, 193, 129, 0.16);
+      color: #8ce3b0;
+      border: 1px solid rgba(140, 227, 176, 0.26);
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .catchup-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+
+    .catchup-controls button,
+    .catchup-footer button {
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 850;
+    }
+
+    .catchup-controls .primary {
+      min-height: 48px;
+      min-width: 138px;
+      border-radius: 999px;
+      background: #b8d3ff;
+      color: #111722;
+      font-size: 16px;
+      padding: 0 22px;
+    }
+
+    .catchup-controls .pause,
+    .icon-round {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #373a43;
+      color: #c6ccda;
+    }
+
+    .catchup-controls .pause:not(:disabled):hover,
+    .icon-round:hover {
+      background: #424653;
+    }
+
+    .icon-round.is-selected {
+      background: #b8d3ff;
+      color: #111722;
+    }
+
+    .catchup-controls button:disabled {
+      cursor: not-allowed;
+      color: #7f8795;
+      background: #333640;
+    }
+
+    .audio-state {
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #b7bdc9;
+      font-size: 12px;
+      font-weight: 760;
+      margin-top: 8px;
+    }
+
+    .progress-track {
+      height: 4px;
+      border-radius: 999px;
+      background: #3d414d;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: #a9c5ff;
+      transition: width 180ms linear;
+    }
+
+    .catchup-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .catchup-share {
+      min-height: 42px;
+      border-radius: 999px;
+      background: #2c3039;
+      color: #cfe0ff;
+      border: 1px solid #464b58;
+      padding: 0 18px;
+      font-size: 14px;
+    }
+
+    .catchup-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .utility-pill {
+      min-height: 36px;
+      border-radius: 999px;
+      background: #343842;
+      color: #cfd5e2;
+      padding: 0 13px;
+      font-size: 12px;
+    }
+
+    .utility-pill[aria-pressed="true"] {
+      background: #b8d3ff;
+      color: #111722;
+    }
+
+    .voice-badge {
+      min-height: 26px;
+      border-radius: 999px;
+      background: #38405f;
+      color: #a9c5ff;
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .play-glyph {
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 10px solid currentColor;
+      margin-left: 2px;
+    }
+
+    .pause-glyph,
+    .regen-glyph {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      position: relative;
+    }
+
+    .pause-glyph::before,
+    .pause-glyph::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .pause-glyph::before {
+      left: 1px;
+    }
+
+    .pause-glyph::after {
+      right: 1px;
+    }
+
+    .regen-glyph::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border: 2px solid currentColor;
+      border-left-color: transparent;
+      border-radius: 50%;
+    }
+
+    .regen-glyph::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      border-left: 5px solid currentColor;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      transform: rotate(-18deg);
+    }
+
+    .feedback-symbol {
+      font-size: 16px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .brief-body {
+      padding: 18px 22px 22px;
+    }
+
+    .lead-dna {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .dna-card {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #ffffff;
+      padding: 12px;
+      min-height: 78px;
+    }
+
+    .dna-card.score {
+      background: var(--green-soft);
+      border-color: #ccebd8;
+    }
+
+    .dna-label {
+      color: #7d8798;
+      font-size: 11px;
+      font-weight: 850;
+      margin-bottom: 8px;
+    }
+
+    .dna-value {
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 850;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .brief-summary {
+      display: grid;
+      gap: 12px;
+    }
+
+    .summary-section {
+      border-top: 1px solid #edf0f4;
+      padding-top: 12px;
+    }
+
+    .summary-section:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .summary-section h4 {
+      margin: 0 0 6px;
+      color: #7d8798;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .summary-section p {
+      margin: 0;
+      color: #3d4451;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 620;
+    }
+
+    .script-panel {
+      display: none;
+      margin-top: 14px;
+      border-top: 1px solid #edf0f4;
+      padding-top: 12px;
+      color: #3d4451;
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 620;
+    }
+
+    .script-panel.is-open {
+      display: block;
+    }
+
+    .history-card h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 820;
+    }
+
+    .history-date {
+      padding: 14px 0 10px;
+      border-top: 1px solid var(--line);
+      font-size: 15px;
+      font-weight: 850;
+    }
+
+    .history-date:first-of-type {
+      border-top: 0;
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 18px;
+      padding: 14px 0;
+    }
+
+    .call-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .call-dot.out {
+      background: var(--orange-soft);
+      color: var(--red);
+    }
+
+    .history-item strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .history-item span {
+      color: #7d8798;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .chat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-top: 12px;
+      color: var(--ink);
+      font-weight: 780;
+    }
+
+    .chat-row a {
+      color: #665cff;
+      text-decoration: none;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: #ffffff;
+      min-height: 42px;
+      max-width: calc(100vw - 32px);
+      border-radius: 4px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 80;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .top-nav {
+        grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+      }
+
+      .nav-actions {
+        display: none;
+      }
+
+      .lead-row {
+        grid-template-columns: minmax(260px, 1fr) minmax(150px, 0.7fr) minmax(170px, 0.8fr);
+      }
+
+      .lead-row > :nth-child(4),
+      .lead-row > :nth-child(5) {
+        grid-column: span 1;
+      }
+
+      .property-line {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 860px) {
+      body.drawer-open {
+        overflow: hidden;
+      }
+
+      .top-nav {
+        height: auto;
+        min-height: 58px;
+        grid-template-columns: 1fr;
+        padding: 10px 14px 0;
+      }
+
+      .nav-tabs {
+        overflow-x: auto;
+        min-height: 44px;
+        width: 100%;
+      }
+
+      .filter-inner,
+      .main-inner {
+        width: calc(100vw - 28px);
+      }
+
+      .search {
+        min-width: 100%;
+        margin-left: 0;
+      }
+
+      .list-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .action-cluster {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .lead-tabs {
+        max-width: 100%;
+      }
+
+      .lead-row {
+        grid-template-columns: 1fr;
+        padding: 22px;
+        gap: 18px;
+      }
+
+      .lead-name-line {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .property-line {
+        text-align: left;
+      }
+
+      .backdrop {
+        inset: 0;
+      }
+
+      .lead-drawer {
+        top: 0;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .close-drawer {
+        top: 14px;
+        right: 14px;
+        z-index: 70;
+      }
+
+      .drawer-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .drawer-contact,
+      .lead-dna {
+        grid-template-columns: 1fr;
+      }
+
+      .catchup-top {
+        flex-wrap: wrap;
+      }
+
+      .catchup-controls {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .catchup-controls .primary {
+        min-width: 132px;
+      }
+
+      .catchup-footer {
+        align-items: center;
+      }
+
+      .catchup-tools {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body class="drawer-open">
+  <header class="top-nav">
+    <div class="workspace">
+      <div class="app-grid" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <div class="workspace-title">
+        <strong>Trespect - DOM Rui</strong>
+        <small>2185 Mandate, 3324 Proj.</small>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Main navigation">
+      <button type="button">Home</button>
+      <button type="button" aria-current="page">Leads</button>
+      <button type="button">Reports</button>
+      <button type="button">Genie Activity <span class="beta">Beta</span></button>
+      <button type="button">QuickSight</button>
+    </nav>
+    <div class="nav-actions" aria-label="Workspace tools">
+      <button class="icon-btn" type="button" aria-label="Announcements">A</button>
+      <button class="icon-btn" type="button" aria-label="Help">?</button>
+      <button class="icon-btn profile" type="button" aria-label="Profile">KS</button>
+    </div>
+  </header>
+
+  <section class="filter-band" aria-label="Lead filters">
+    <div class="filter-inner">
+      <div class="filter-row">
+        <button class="filter-button" type="button">In Followup - 12991</button>
+        <button class="filter-button" type="button">Visits Done - 602372</button>
+        <button class="filter-button" type="button">Planned Visits - 234</button>
+        <button class="filter-button" type="button">Qualified So Far - 1195768</button>
+        <button class="filter-button" type="button">Ignored - 249972</button>
+        <div class="search" role="search">
+          <button class="search-select" type="button">Lead ID <span aria-hidden="true">v</span></button>
+          <input class="search-input" type="search" value="" placeholder="Search lead by Lead ID" aria-label="Search lead by Lead ID">
+        </div>
+      </div>
+      <div class="filter-row">
+        <button class="more-filter" type="button">More Filters</button>
+      </div>
+      <div class="filter-row" aria-label="Selected mandates">
+        <button class="mandate-chip" type="button">Trespect - DOM Runwal My City <span aria-hidden="true">x</span></button>
+        <button class="mandate-chip" type="button">Trespect - TH Lodha Amara <span aria-hidden="true">x</span></button>
+        <button class="mandate-chip" type="button">Trespect - EP Kumar Park Residency <span aria-hidden="true">x</span></button>
+        <button class="mandate-chip" type="button">+ 2182 More Mandate(s) <span aria-hidden="true">x</span></button>
+      </div>
+    </div>
+  </section>
+
+  <main class="main">
+    <div class="main-inner">
+      <section class="owner-row" aria-label="Lead current owners">
+        <span class="owner-label">Lead Current Owners:</span>
+        <button class="owner-chip" type="button">MOHD AZIZ ZAIDI <span>- 50786</span></button>
+        <button class="owner-chip" type="button">Anup Kumar Singh <span>- 37381</span></button>
+        <button class="owner-chip" type="button">NAMEERA SIDDIQUI <span>- 31745</span></button>
+        <button class="owner-chip" type="button">MUKESH SINGH <span>- 29723</span></button>
+        <button class="owner-chip" type="button">Niraj Anil Rohra <span>- 24462</span></button>
+        <button class="owner-chip" type="button">SHIV SHANKAR DUBEY <span>- 23308</span></button>
+        <button class="owner-chip" type="button">1709 More Agents</button>
+      </section>
+
+      <section class="list-heading">
+        <h1>Showing 50 of 6513162 Leads</h1>
+        <div class="action-cluster" aria-label="Lead list actions">
+          <button class="round-action genie" type="button" aria-label="Genie">g</button>
+          <button class="round-action muted" type="button" aria-label="Sort">L</button>
+          <button class="round-action" type="button" aria-label="Copy">C</button>
+          <button class="round-action" type="button" aria-label="Play">P</button>
+          <button class="round-action" type="button" aria-label="Download">D</button>
+          <button class="round-action muted" type="button" aria-label="Undo">U</button>
+          <button class="round-action" type="button" aria-label="Upload">Up</button>
+        </div>
+      </section>
+
+      <nav class="lead-tabs" aria-label="Lead status tabs">
+        <button type="button" aria-current="true">All (6513162)</button>
+        <button type="button">Fresh (423320)</button>
+        <button type="button">Claimed (199949)</button>
+        <button type="button">Interested (24199)</button>
+        <button type="button">Meeting done (1662)</button>
+        <button type="button">Visit done (41217)</button>
+        <button type="button">Final negotiation (723)</button>
+        <button type="button">Booking done (60594)</button>
+        <button type="button">Failed (3623944)</button>
+        <button type="button">Junk (1531487)</button>
+      </nav>
+
+      <section class="lead-list" id="leadList" aria-label="Leads list"></section>
+    </div>
+  </main>
+
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <button class="close-drawer" type="button" id="closeDrawer" aria-label="Close lead detail">x</button>
+
+  <aside class="lead-drawer" id="leadDrawer" aria-label="Lead detail">
+    <div class="drawer-hero">
+      <p id="drawerStatusLine">Booking done 10 days ago</p>
+      <button class="drawer-menu" type="button" aria-label="More actions">:</button>
+    </div>
+
+    <section class="drawer-profile">
+      <div class="drawer-avatar" id="drawerAvatar">S</div>
+      <div class="drawer-name-row">
+        <div>
+          <h2 id="drawerName">Sandip Kacharu Tarate</h2>
+          <div class="drawer-project" id="drawerProject">Pardha Greenscape</div>
+        </div>
+        <div class="transfer">Transferred</div>
+      </div>
+      <div class="drawer-contact">
+        <div>
+          <strong id="drawerLeadId"># 10774247</strong>
+          <span>LEAD ID</span>
+        </div>
+        <div>
+          <strong id="drawerPhone">+91 *****29230</strong>
+          <span>PHONE</span>
+        </div>
+        <div>
+          <strong id="drawerEmail">******gmail.com</strong>
+          <span>EMAIL</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="drawer-tabs" aria-label="Lead detail tabs">
+      <button type="button">Details</button>
+      <button type="button">Visits</button>
+      <button type="button">Inquiries</button>
+      <button type="button">Calls</button>
+      <button type="button" aria-current="true">History</button>
+      <button type="button">AI Briefing</button>
+    </nav>
+
+    <div class="drawer-content">
+      <h2 class="drawer-section-title">Lead History</h2>
+
+      <section class="brief-card" aria-labelledby="briefingTitle">
+        <div class="catchup-player">
+          <div class="catchup-top">
+            <div class="catchup-copy">
+              <div class="brief-title">
+                <span class="brief-icon" aria-hidden="true">AI</span>
+                <div>
+                  <h3 id="briefingTitle">AI Lead Briefing</h3>
+                  <p class="catchup-subtitle" id="audioLabel">Get latest customer updates</p>
+                  <div class="catchup-meta">
+                    <div class="freshness" id="updatedAt">Last updated: 2 mins ago</div>
+                    <span class="voice-badge" id="voiceProvider">ElevenLabs ready</span>
+                    <span class="ready-pill" id="briefingStatus">Ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="catchup-controls">
+              <button class="primary" type="button" id="playButton">
+                <span class="play-glyph" aria-hidden="true"></span>
+                <span>Listen</span>
+              </button>
+              <button class="pause" type="button" id="pauseButton" disabled aria-label="Pause summary">
+                <span class="pause-glyph" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="audio-state" aria-label="Audio summary status">
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="time-row">
+              <span id="audioCurrent">0:00</span>
+              <span id="audioTime">0:29</span>
+            </div>
+          </div>
+
+          <div class="catchup-footer">
+            <button class="catchup-share" type="button" id="shareButton">Share</button>
+            <div class="catchup-tools">
+              <button class="utility-pill" type="button" id="readButton" aria-pressed="false">Read Text</button>
+              <button class="icon-round" type="button" id="regenButton" aria-label="Regenerate briefing">
+                <span class="regen-glyph" aria-hidden="true"></span>
+              </button>
+              <button class="icon-round" type="button" id="helpfulButton" aria-label="Mark briefing helpful">
+                <span class="feedback-symbol" aria-hidden="true">+</span>
+              </button>
+              <button class="icon-round" type="button" id="notHelpfulButton" aria-label="Mark briefing not helpful">
+                <span class="feedback-symbol" aria-hidden="true">-</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="brief-body">
+          <div class="lead-dna" id="dnaGrid" aria-label="Lead DNA"></div>
+          <div class="brief-summary" id="summary"></div>
+          <div class="script-panel" id="textPanel">
+            <strong>Audio Script</strong>
+            <p id="audioScript"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="history-card" aria-label="Lead history timeline">
+        <h3>Recent Activity</h3>
+        <div id="historyList"></div>
+      </section>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const leads = [
+      {
+        id: "10774247",
+        name: "Sandip Kacharu Tarate",
+        avatar: "S",
+        avatarTone: "green",
+        owner: "ATLURI SRIKANTH",
+        phone: "+91 *****29230",
+        email: "******gmail.com",
+        source: "organic",
+        channel: "Digital",
+        project: "Pardha Greenscape",
+        propertyLine: "PARDHA GREENSCAPE",
+        status: "Booking done",
+        statusAge: "10 days ago",
+        callInfo: "2 calls today",
+        event: "Booking done",
+        schedule: "Follow up today",
+        unit: "114 (4 BHK)",
+        bookingDate: "15 May,2026",
+        requirement: "4 BHK",
+        budget: "INR 2.8 Cr to 3.2 Cr",
+        timeline: "purchase within 30 days",
+        motivation: "Family Upgrade",
+        budgetConfidence: "High",
+        buyingTimeline: "30 Days",
+        decisionStage: "Negotiation",
+        keyDecisionMaker: "Lead + Spouse",
+        conversionScore: 78,
+        siteVisits: 2,
+        responseRate: 82,
+        callEngagement: 88,
+        followUpParticipation: 76,
+        conversations: [
+          "WhatsApp: Asked twice about east-facing higher-floor availability.",
+          "Genie AI call: Confirmed budget range and near-term purchase timeline.",
+          "Agent call: Family wants a premium view and wants final inventory options.",
+          "CC call: Confirmed next follow-up and requested latest availability."
+        ],
+        notes: [
+          "Customer is close but wants reassurance on view and floor.",
+          "Wife will join final decision call.",
+          "Inventory-specific objection, not price objection."
+        ],
+        objections: ["east-facing preference", "higher-floor availability"],
+        purchaseSignals: ["family decision call", "budget confirmed", "unit-specific shortlist"],
+        history: [
+          { date: "Today", type: "in", title: "Incoming Call to ATLURI S", meta: "10:19 am | 54s | Pardha Greenscape" },
+          { date: "Today", type: "out", title: "Outgoing Call by ATLURI S", meta: "10:19 am | 0s | Pardha Greenscape" },
+          { date: "8 Jun '26", type: "in", title: "Incoming Call to ATLURI S", meta: "01:54 pm | 50s | Pardha Greenscape" },
+          { date: "2 Jun '26", type: "chat", title: "Sandip kacharu tarate's chats with genie", meta: "1 month ago" }
+        ]
+      },
+      {
+        id: "10978362",
+        name: "Bhanupriya A",
+        avatar: "B",
+        owner: "SHREYAS TANOJ",
+        phone: "+91 *****54572",
+        email: "bhanu****@gmail.com",
+        source: "channel partner",
+        channel: "Channel Partner",
+        project: "The Akshara Valley Address",
+        propertyLine: "THE AKSHARA VALLEY ADDRESS",
+        status: "Claimed",
+        statusAge: "2 hours ago",
+        callInfo: "Call Info Not Found",
+        event: "No event done",
+        schedule: "No event scheduled",
+        requirement: "3 BHK",
+        budget: "INR 1.6 Cr to 1.9 Cr",
+        timeline: "purchase in 60 days",
+        motivation: "First Home",
+        budgetConfidence: "Medium",
+        buyingTimeline: "60 Days",
+        decisionStage: "Discovery",
+        keyDecisionMaker: "Lead",
+        conversionScore: 41,
+        siteVisits: 0,
+        responseRate: 36,
+        callEngagement: 20,
+        followUpParticipation: 22,
+        conversations: ["Lead claimed from channel partner source."],
+        notes: ["Needs first qualification call."],
+        objections: ["call not connected"],
+        purchaseSignals: ["property inquiry"],
+        history: [
+          { date: "Today", type: "out", title: "Lead claimed by SHREYAS TANOJ", meta: "2 hours ago" }
+        ]
+      },
+      {
+        id: "10978361",
+        name: "Kavisha",
+        avatar: "K",
+        owner: "Aman Kukreja",
+        phone: "+91 *****08392",
+        email: "kav****@gmail.com",
+        source: "99acres",
+        channel: "Digital",
+        project: "Vanmaya - Agrante",
+        propertyLine: "VANMAYA - AGRANTE",
+        status: "Claimed",
+        statusAge: "2 hours ago",
+        callInfo: "Call Info Not Found",
+        event: "No event done",
+        schedule: "No event scheduled",
+        requirement: "Premium residences",
+        budget: "Budget not confirmed",
+        timeline: "not confirmed",
+        motivation: "Investment",
+        budgetConfidence: "Low",
+        buyingTimeline: "Unknown",
+        decisionStage: "Fresh",
+        keyDecisionMaker: "Lead",
+        conversionScore: 34,
+        siteVisits: 0,
+        responseRate: 32,
+        callEngagement: 18,
+        followUpParticipation: 10,
+        conversations: ["Inquiry for Agrante Vanmaya Premium Residences, Sector 106, Gurgaon."],
+        notes: ["Call not connected yet."],
+        objections: ["no call engagement"],
+        purchaseSignals: ["digital inquiry"],
+        history: [
+          { date: "Today", type: "out", title: "Lead claimed by Aman Kukreja", meta: "2 hours ago" }
+        ]
+      },
+      {
+        id: "10978360",
+        name: "Poonam Chandel",
+        avatar: "P",
+        owner: "Nagnath Gaikwad",
+        phone: "+91 *****22102",
+        email: "poon****@gmail.com",
+        source: "organic",
+        channel: "Digital",
+        project: "Runwal My City",
+        propertyLine: "RUNWAL MY CITY",
+        status: "Interested",
+        statusAge: "3 hours ago",
+        callInfo: "1 call connected",
+        event: "Site visit pending",
+        schedule: "Visit not scheduled",
+        requirement: "2 BHK",
+        budget: "INR 95 L to 1.1 Cr",
+        timeline: "45 days",
+        motivation: "Family Upgrade",
+        budgetConfidence: "Medium",
+        buyingTimeline: "45 Days",
+        decisionStage: "Shortlisting",
+        keyDecisionMaker: "Lead + Parent",
+        conversionScore: 58,
+        siteVisits: 0,
+        responseRate: 62,
+        callEngagement: 54,
+        followUpParticipation: 44,
+        conversations: ["Discussed 2 BHK availability and commute preference."],
+        notes: ["Needs visit slot confirmation."],
+        objections: ["commute time", "visit date pending"],
+        purchaseSignals: ["budget discussion"],
+        history: [
+          { date: "Today", type: "in", title: "Incoming Call to Nagnath G", meta: "03:12 pm | 3m | Runwal My City" }
+        ]
+      }
+    ];
+
+    const variants = [
+      {
+        scoreDelta: 0,
+        action: "Focus the discussion on inventory scarcity and premium views rather than introducing too many new options.",
+        opportunity: "A higher-floor west-facing unit matching most preferences is currently available and should be positioned as a near-perfect alternative."
+      },
+      {
+        scoreDelta: 2,
+        action: "Open with the shortlisted unit, confirm spouse alignment, and ask for a booking decision window.",
+        opportunity: "The customer has already shortlisted inventory, so this call should convert preference tension into a clear decision."
+      },
+      {
+        scoreDelta: -2,
+        action: "Reassure the customer on view quality, upper-floor privacy, and limited availability before discussing direction.",
+        opportunity: "The west-facing upper-floor option can be framed around premium view value, which has created positive sentiment in past conversations."
+      }
+    ];
+
+    let selectedLeadId = "10774247";
+    let activeVariant = 0;
+    let progressTimer = null;
+    let playbackState = {
+      elapsed: 0,
+      seconds: 0,
+      isPlaying: false,
+      isPaused: false,
+      mode: "idle",
+      objectUrl: null,
+      audioLeadId: null,
+      audioText: "",
+      audioReady: false,
+      isPreparing: false
+    };
+    let audioPreparationToken = 0;
+    let voiceConfig = {
+      voiceLabel: "ElevenLabs voice"
+    };
+
+    const leadList = document.getElementById("leadList");
+    const drawerAvatar = document.getElementById("drawerAvatar");
+    const drawerName = document.getElementById("drawerName");
+    const drawerProject = document.getElementById("drawerProject");
+    const drawerLeadId = document.getElementById("drawerLeadId");
+    const drawerPhone = document.getElementById("drawerPhone");
+    const drawerEmail = document.getElementById("drawerEmail");
+    const drawerStatusLine = document.getElementById("drawerStatusLine");
+    const dnaGrid = document.getElementById("dnaGrid");
+    const summary = document.getElementById("summary");
+    const historyList = document.getElementById("historyList");
+    const audioScript = document.getElementById("audioScript");
+    const audioCurrent = document.getElementById("audioCurrent");
+    const audioTime = document.getElementById("audioTime");
+    const audioLabel = document.getElementById("audioLabel");
+    const progressBar = document.getElementById("progressBar");
+    const briefingStatus = document.getElementById("briefingStatus");
+    const playButton = document.getElementById("playButton");
+    const pauseButton = document.getElementById("pauseButton");
+    const voiceProvider = document.getElementById("voiceProvider");
+    const updatedAt = document.getElementById("updatedAt");
+    const textPanel = document.getElementById("textPanel");
+    const toast = document.getElementById("toast");
+    const elevenLabsAudio = typeof Audio === "function" ? new Audio() : null;
+
+    function getSelectedLead() {
+      return leads.find((lead) => lead.id === selectedLeadId) || leads[0];
+    }
+
+    function clampScore(value) {
+      return Math.max(0, Math.min(98, Math.round(value)));
+    }
+
+    function mappedScore(value, scoreMap, fallback) {
+      return scoreMap[value] ?? fallback;
+    }
+
+    function calculateScoreBreakdown(lead) {
+      const siteVisitLift = Math.min(24, (lead.siteVisits || 0) * 8);
+      const interestScore = clampScore(
+        (lead.responseRate || 0) * 0.32 +
+        (lead.callEngagement || 0) * 0.32 +
+        (lead.followUpParticipation || 0) * 0.22 +
+        siteVisitLift
+      );
+
+      const budgetScore = mappedScore(lead.budgetConfidence, { High: 90, Medium: 60, Low: 30 }, 42);
+      const timelineScore = mappedScore(lead.buyingTimeline, {
+        "30 Days": 90,
+        "45 Days": 72,
+        "60 Days": 58,
+        Unknown: 24
+      }, 45);
+      const stageScore = mappedScore(lead.decisionStage, {
+        Negotiation: 92,
+        Shortlisting: 74,
+        Discovery: 45,
+        Fresh: 30
+      }, 45);
+      const decisionMakerScore = /spouse|parent|family/i.test(lead.keyDecisionMaker) ? 86 : 62;
+      const purchaseSignalScore = Math.min(90, 50 + (lead.purchaseSignals || []).length * 10);
+      const purchaseScore = clampScore(
+        budgetScore * 0.28 +
+        timelineScore * 0.24 +
+        stageScore * 0.24 +
+        purchaseSignalScore * 0.14 +
+        decisionMakerScore * 0.10
+      );
+
+      let objectionRisk = Math.min(40, (lead.objections || []).length * 12);
+      if (lead.budgetConfidence === "Low") {
+        objectionRisk += 10;
+      }
+      if (lead.buyingTimeline === "Unknown") {
+        objectionRisk += 14;
+      }
+      if (/not found|not connected/i.test(lead.callInfo)) {
+        objectionRisk += 10;
+      }
+      if (!lead.siteVisits && !/interested|booking/i.test(lead.status)) {
+        objectionRisk += 5;
+      }
+      objectionRisk = Math.min(80, objectionRisk);
+
+      const score = clampScore((interestScore * 0.42) + (purchaseScore * 0.48) + 10 - (objectionRisk * 0.45));
+      return { interestScore, purchaseScore, objectionRisk, score };
+    }
+
+    function scoreForLead(lead) {
+      return clampScore(calculateScoreBreakdown(lead).score + variants[activeVariant].scoreDelta);
+    }
+
+    function estimateSeconds(text) {
+      const words = text.trim().split(/\s+/).length;
+      return Math.max(20, Math.min(30, Math.round(words / 2.55)));
+    }
+
+    function formatDuration(seconds) {
+      const totalSeconds = Math.max(0, Math.round(seconds || 0));
+      const minutes = Math.floor(totalSeconds / 60);
+      const remainder = String(totalSeconds % 60).padStart(2, "0");
+      return `${minutes}:${remainder}`;
+    }
+
+    function playButtonMarkup(label) {
+      return `<span class="play-glyph" aria-hidden="true"></span><span>${label}</span>`;
+    }
+
+    function setVoiceBadge(state) {
+      if (state === "browser") {
+        voiceProvider.textContent = "Browser preview";
+        return;
+      }
+      const label = voiceConfig.voiceLabel || "ElevenLabs voice";
+      voiceProvider.textContent = state ? `${label} ${state}` : label;
+    }
+
+    async function loadVoiceConfig() {
+      try {
+        const response = await fetch("/api/voice-config");
+        if (!response.ok) {
+          return;
+        }
+        const config = await response.json();
+        if (config && config.voiceLabel) {
+          voiceConfig = config;
+          setVoiceBadge("ready");
+        }
+      } catch (error) {
+        // Local file previews do not have the proxy endpoint.
+      }
+    }
+
+    function numberToWords(value) {
+      const lookup = {
+        34: "thirty-four",
+        36: "thirty-six",
+        39: "thirty-nine",
+        41: "forty-one",
+        43: "forty-three",
+        56: "fifty-six",
+        58: "fifty-eight",
+        60: "sixty",
+        76: "seventy-six",
+        78: "seventy-eight",
+        80: "eighty"
+      };
+      return lookup[value] || String(value);
+    }
+
+    function buildBriefing(lead) {
+      const variant = variants[activeVariant];
+      const score = scoreForLead(lead);
+      const highIntent = score >= 70;
+      const intentText = highIntent
+        ? `Buying intent is high. Budget discussions show strong affordability in the ${lead.budget} range and willingness to purchase within ${lead.buyingTimeline.toLowerCase()}.`
+        : `Buying intent is still developing. The next call should confirm budget, decision timeline, and whether the requirement is active.`;
+
+      const sections = [
+        {
+          title: "Customer Snapshot",
+          body: `${lead.name} is ${highIntent ? "an active buyer" : "a lead under qualification"} interested in ${lead.requirement} at ${lead.project}. ${lead.siteVisits ? `The lead has completed ${lead.siteVisits} site visit${lead.siteVisits > 1 ? "s" : ""}.` : "No site visit is recorded yet."}`
+        },
+        {
+          title: "Buying Intent",
+          body: intentText
+        },
+        {
+          title: "Main Objections",
+          body: lead.objections.length ? `Primary concerns are ${lead.objections.join(" and ")}.` : "No clear objection has been captured yet."
+        },
+        {
+          title: "Conversion Opportunity",
+          body: highIntent ? variant.opportunity : "The opportunity is to complete qualification quickly and move the lead to a planned call or site visit."
+        },
+        {
+          title: "Recommended Action",
+          body: highIntent ? variant.action : "Confirm requirement, budget, and visit intent before introducing inventory choices."
+        }
+      ];
+
+      const script = highIntent
+        ? `Hi Atuluri, here is your lead briefing. ${lead.name} is a high-intent buyer interested in ${lead.requirement} at ${lead.project}. The customer has completed ${lead.siteVisits} site visits and has engaged through multiple conversations. The primary concern is ${lead.objections.join(" and ")}. Current inventory can be positioned around premium views and scarcity. Estimated conversion probability is ${numberToWords(score)} percent.`
+        : `Hi Atuluri, here is your lead briefing. ${lead.name} is currently in ${lead.decisionStage.toLowerCase()} stage for ${lead.project}. Budget confidence is ${lead.budgetConfidence.toLowerCase()} and the timeline is ${lead.buyingTimeline.toLowerCase()}. The recommended next step is to qualify budget, requirement, and visit intent. Estimated conversion probability is ${numberToWords(score)} percent.`;
+
+      return { sections, script, score };
+    }
+
+    function renderLeadsList() {
+      leadList.innerHTML = leads.map((lead) => `
+        <button class="lead-row ${lead.id === selectedLeadId ? "is-selected" : ""}" type="button" data-lead-id="${lead.id}" aria-label="Open ${lead.name}">
+          <div class="lead-person">
+            <div class="avatar ${lead.avatarTone || ""}" aria-hidden="true">${lead.avatar}</div>
+            <div>
+              <div class="lead-name-line">
+                <strong>${lead.name}</strong>
+                <span class="agent-tag">${lead.owner}</span>
+              </div>
+              <div class="lead-meta">
+                <span>#${lead.id} &nbsp;|&nbsp; ${lead.phone}</span>
+                <span class="source">${lead.source} &nbsp;|&nbsp; ${lead.channel}</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="status-dot">${lead.status}</span>
+            <span class="cell-label">${lead.statusAge.toUpperCase()}</span>
+          </div>
+          <div>
+            <div class="call-info">${lead.callInfo}</div>
+          </div>
+          <div class="event-state">
+            <span class="alert-icon" aria-hidden="true">!</span>
+            <span>${lead.event}<a href="#">History</a></span>
+          </div>
+          <div class="event-state">
+            <span class="alert-icon" aria-hidden="true">!</span>
+            <span>${lead.schedule}</span>
+          </div>
+          <div class="property-line">${lead.propertyLine}</div>
+        </button>
+      `).join("");
+    }
+
+    function renderDna(lead, score) {
+      const items = [
+        ["Motivation", lead.motivation],
+        ["Budget Confidence", lead.budgetConfidence],
+        ["Buying Timeline", lead.buyingTimeline],
+        ["Decision Stage", lead.decisionStage],
+        ["Key Decision Maker", lead.keyDecisionMaker],
+        ["Conversion Score", `${score}%`, "score"]
+      ];
+
+      dnaGrid.innerHTML = items.map(([label, value, tone]) => `
+        <div class="dna-card ${tone || ""}">
+          <div class="dna-label">${label}</div>
+          <div class="dna-value">${value}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderSummary(briefing) {
+      summary.innerHTML = briefing.sections.map((section) => `
+        <section class="summary-section">
+          <h4>${section.title}</h4>
+          <p>${section.body}</p>
+        </section>
+      `).join("");
+    }
+
+    function renderHistory(lead) {
+      const groups = [];
+      lead.history.forEach((item) => {
+        let group = groups.find((entry) => entry.date === item.date);
+        if (!group) {
+          group = { date: item.date, items: [] };
+          groups.push(group);
+        }
+        group.items.push(item);
+      });
+
+      historyList.innerHTML = groups.map((group) => `
+        <div class="history-date">${group.date}</div>
+        ${group.items.map((item) => {
+          if (item.type === "chat") {
+            return `<div class="chat-row"><span>${item.title}<br><small>${item.meta}</small></span><a href="#">See Chat</a></div>`;
+          }
+          return `
+            <div class="history-item">
+              <span class="call-dot ${item.type === "out" ? "out" : ""}" aria-hidden="true">${item.type === "out" ? "out" : "in"}</span>
+              <div>
+                <strong>${item.title}</strong>
+                <span>${item.meta}</span>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `).join("");
+    }
+
+    function renderDrawer() {
+      const lead = getSelectedLead();
+      const briefing = buildBriefing(lead);
+
+      drawerAvatar.textContent = lead.avatar;
+      drawerAvatar.style.background = lead.avatarTone === "green" ? "var(--green)" : "var(--orange)";
+      drawerName.textContent = lead.name;
+      drawerProject.textContent = lead.project;
+      drawerLeadId.textContent = `# ${lead.id}`;
+      drawerPhone.textContent = lead.phone;
+      drawerEmail.textContent = lead.email;
+      drawerStatusLine.textContent = `${lead.status} ${lead.statusAge}`;
+
+      renderDna(lead, briefing.score);
+      renderSummary(briefing);
+      renderHistory(lead);
+      audioScript.textContent = briefing.script;
+      audioCurrent.textContent = "0:00";
+      audioTime.textContent = formatDuration(estimateSeconds(briefing.script));
+      updatedAt.textContent = "Last updated: 2 mins ago";
+      document.getElementById("helpfulButton").classList.remove("is-selected");
+      document.getElementById("notHelpfulButton").classList.remove("is-selected");
+      prepareElevenLabsAudio(briefing.script, lead, true);
+    }
+
+    function openDrawer(leadId) {
+      selectedLeadId = leadId;
+      activeVariant = 0;
+      stopProgress();
+      textPanel.classList.remove("is-open");
+      document.getElementById("readButton").setAttribute("aria-pressed", "false");
+      renderLeadsList();
+      renderDrawer();
+      document.body.classList.add("drawer-open");
+    }
+
+    function closeDrawer() {
+      stopProgress();
+      document.body.classList.remove("drawer-open");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
+    }
+
+    function stopProgress() {
+      audioPreparationToken += 1;
+      window.clearInterval(progressTimer);
+      progressTimer = null;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (elevenLabsAudio) {
+        if (typeof elevenLabsAudio.pause === "function") {
+          elevenLabsAudio.pause();
+        }
+        if (typeof elevenLabsAudio.removeAttribute === "function") {
+          elevenLabsAudio.removeAttribute("src");
+        }
+        if (typeof elevenLabsAudio.load === "function") {
+          elevenLabsAudio.load();
+        }
+      }
+      if (playbackState.objectUrl) {
+        URL.revokeObjectURL(playbackState.objectUrl);
+      }
+      playbackState = {
+        elapsed: 0,
+        seconds: 0,
+        isPlaying: false,
+        isPaused: false,
+        mode: "idle",
+        objectUrl: null,
+        audioLeadId: null,
+        audioText: "",
+        audioReady: false,
+        isPreparing: false
+      };
+      progressBar.style.width = "0%";
+      audioCurrent.textContent = "0:00";
+      audioLabel.textContent = "Get latest customer updates";
+      briefingStatus.textContent = "Ready";
+      setVoiceBadge("ready");
+      playButton.innerHTML = playButtonMarkup("Listen");
+      pauseButton.disabled = true;
+    }
+
+    function completePlayback() {
+      window.clearInterval(progressTimer);
+      progressTimer = null;
+      playbackState.isPlaying = false;
+      playbackState.isPaused = false;
+      playbackState.elapsed = playbackState.seconds;
+      playbackState.mode = "idle";
+      progressBar.style.width = "100%";
+      audioCurrent.textContent = formatDuration(playbackState.seconds);
+      audioLabel.textContent = "Get latest customer updates";
+      briefingStatus.textContent = "Ready";
+      playButton.innerHTML = playButtonMarkup("Listen");
+      pauseButton.disabled = true;
+    }
+
+    function startProgress(seconds, resume = false, currentTimeReader = null) {
+      playbackState.seconds = seconds;
+      playbackState.isPlaying = true;
+      playbackState.isPaused = false;
+      if (!resume) {
+        playbackState.elapsed = 0;
+        audioCurrent.textContent = "0:00";
+      }
+      window.clearInterval(progressTimer);
+      progressTimer = window.setInterval(() => {
+        if (typeof currentTimeReader === "function") {
+          const currentTime = currentTimeReader();
+          playbackState.elapsed = Number.isFinite(currentTime) ? currentTime : playbackState.elapsed + 0.2;
+        } else {
+          playbackState.elapsed += 0.2;
+        }
+        audioCurrent.textContent = formatDuration(playbackState.elapsed);
+        const percentage = Math.min(100, (playbackState.elapsed / Math.max(1, playbackState.seconds)) * 100);
+        progressBar.style.width = `${percentage}%`;
+        if (percentage >= 100) {
+          completePlayback();
+        }
+      }, 200);
+    }
+
+    async function getElevenLabsAudio(text, lead) {
+      const response = await fetch("/api/lead-briefing-audio", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          leadId: lead.id,
+          customerName: lead.name,
+          text
+        })
+      });
+
+      if (!response.ok) {
+        let reason = "ElevenLabs voice endpoint is unavailable.";
+        try {
+          const errorBody = await response.json();
+          if (errorBody && errorBody.error) {
+            reason = errorBody.error;
+          }
+        } catch (error) {
+          reason = `ElevenLabs voice endpoint returned ${response.status}.`;
+        }
+        throw new Error(reason);
+      }
+
+      return response.blob();
+    }
+
+    function hasPreparedElevenLabsAudio(text, lead) {
+      return Boolean(
+        elevenLabsAudio &&
+        playbackState.objectUrl &&
+        playbackState.audioReady &&
+        playbackState.audioLeadId === lead.id &&
+        playbackState.audioText === text
+      );
+    }
+
+    async function prepareElevenLabsAudio(text, lead, silent = false) {
+      if (!elevenLabsAudio || typeof elevenLabsAudio.play !== "function") {
+        return null;
+      }
+
+      if (hasPreparedElevenLabsAudio(text, lead)) {
+        audioLabel.textContent = "ElevenLabs voice ready";
+        return playbackState.objectUrl;
+      }
+
+      const token = ++audioPreparationToken;
+      playbackState.isPreparing = true;
+      playbackState.audioReady = false;
+      playbackState.audioLeadId = lead.id;
+      playbackState.audioText = text;
+      setVoiceBadge("preparing");
+      audioLabel.textContent = "Preparing ElevenLabs voice";
+
+      try {
+        const blob = await getElevenLabsAudio(text, lead);
+        if (token !== audioPreparationToken || lead.id !== selectedLeadId) {
+          return null;
+        }
+
+        if (playbackState.objectUrl) {
+          URL.revokeObjectURL(playbackState.objectUrl);
+        }
+
+        const objectUrl = URL.createObjectURL(blob);
+        playbackState.objectUrl = objectUrl;
+        playbackState.audioLeadId = lead.id;
+        playbackState.audioText = text;
+        playbackState.audioReady = true;
+        playbackState.isPreparing = false;
+        elevenLabsAudio.src = objectUrl;
+        if (typeof elevenLabsAudio.load === "function") {
+          elevenLabsAudio.load();
+        }
+        setVoiceBadge("ready");
+        audioLabel.textContent = "ElevenLabs voice ready";
+        return objectUrl;
+      } catch (error) {
+        if (token !== audioPreparationToken) {
+          return null;
+        }
+        playbackState.isPreparing = false;
+        playbackState.audioReady = false;
+        setVoiceBadge("browser");
+        audioLabel.textContent = "Get latest customer updates";
+        if (!silent) {
+          showToast("ElevenLabs voice unavailable. Using browser preview.");
+        }
+        return null;
+      }
+    }
+
+    function playBrowserPreview(text, seconds, resume = false) {
+      playbackState.mode = "browser";
+      startProgress(seconds, resume);
+      setVoiceBadge("browser");
+      briefingStatus.textContent = "Playing";
+      audioLabel.textContent = "Playing browser preview";
+      playButton.disabled = false;
+      pauseButton.disabled = false;
+      playButton.innerHTML = playButtonMarkup("Resume");
+
+      if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function") {
+        if (resume && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          return;
+        }
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 1.04;
+        utterance.pitch = 1;
+        utterance.onend = completePlayback;
+        utterance.onerror = () => showToast("Audio preview is simulated in this browser.");
+        try {
+          window.speechSynthesis.speak(utterance);
+        } catch (error) {
+          showToast("Audio preview is simulated in this browser.");
+        }
+        return;
+      }
+
+      showToast("Audio preview is simulated in this browser.");
+    }
+
+    async function playElevenLabsAudio(text, seconds, lead) {
+      if (!elevenLabsAudio || typeof elevenLabsAudio.play !== "function") {
+        throw new Error("Audio playback is unavailable in this browser.");
+      }
+
+      const preparedAudio = hasPreparedElevenLabsAudio(text, lead)
+        ? playbackState.objectUrl
+        : await prepareElevenLabsAudio(text, lead, false);
+
+      if (!preparedAudio) {
+        throw new Error("ElevenLabs voice is not ready.");
+      }
+
+      briefingStatus.textContent = "Playing";
+      audioLabel.textContent = "Starting ElevenLabs voice";
+      setVoiceBadge("playing");
+      playButton.disabled = true;
+      pauseButton.disabled = true;
+      playbackState.mode = "elevenlabs";
+
+      if (elevenLabsAudio.src !== preparedAudio) {
+        elevenLabsAudio.src = preparedAudio;
+      }
+      elevenLabsAudio.onended = completePlayback;
+      elevenLabsAudio.onerror = () => {
+        showToast("ElevenLabs audio could not be played. Using browser preview.");
+        playBrowserPreview(text, seconds);
+      };
+
+      const playback = elevenLabsAudio.play();
+      if (playback && typeof playback.catch === "function") {
+        await playback;
+      }
+
+      const duration = Number.isFinite(elevenLabsAudio.duration) && elevenLabsAudio.duration > 0
+        ? elevenLabsAudio.duration
+        : seconds;
+      audioTime.textContent = formatDuration(Math.max(20, Math.min(30, Math.round(duration))));
+      briefingStatus.textContent = "Playing";
+      audioLabel.textContent = "Playing ElevenLabs voice";
+      setVoiceBadge("playing");
+      playButton.disabled = false;
+      pauseButton.disabled = false;
+      playButton.innerHTML = playButtonMarkup("Resume");
+      startProgress(duration, false, () => elevenLabsAudio.currentTime);
+    }
+
+    async function playBriefing() {
+      const text = audioScript.textContent;
+      const lead = getSelectedLead();
+      const seconds = estimateSeconds(text);
+      briefingStatus.textContent = "Playing";
+      audioLabel.textContent = "Playing summary";
+      pauseButton.disabled = false;
+      playButton.innerHTML = playButtonMarkup("Resume");
+
+      if (playbackState.isPaused) {
+        if (playbackState.mode === "elevenlabs" && elevenLabsAudio && typeof elevenLabsAudio.play === "function") {
+          const playback = elevenLabsAudio.play();
+          if (playback && typeof playback.catch === "function") {
+            playback.catch(() => playBrowserPreview(text, playbackState.seconds || seconds, true));
+          }
+          startProgress(playbackState.seconds || seconds, true, () => elevenLabsAudio.currentTime);
+          pauseButton.disabled = false;
+          audioLabel.textContent = "Playing ElevenLabs voice";
+          briefingStatus.textContent = "Playing";
+          return;
+        }
+        playBrowserPreview(text, playbackState.seconds || seconds, true);
+        pauseButton.disabled = false;
+        briefingStatus.textContent = "Playing";
+        return;
+      }
+
+      progressBar.style.width = "0%";
+      try {
+        await playElevenLabsAudio(text, seconds, lead);
+      } catch (error) {
+        playButton.disabled = false;
+        showToast("ElevenLabs voice unavailable. Using browser preview.");
+        playBrowserPreview(text, seconds);
+      }
+    }
+
+    function pauseBriefing() {
+      if (!playbackState.isPlaying || playbackState.isPaused) {
+        return;
+      }
+
+      window.clearInterval(progressTimer);
+      progressTimer = null;
+      playbackState.isPlaying = false;
+      playbackState.isPaused = true;
+      briefingStatus.textContent = "Paused";
+      audioLabel.textContent = "Paused summary";
+      playButton.innerHTML = playButtonMarkup("Resume");
+      pauseButton.disabled = true;
+
+      if (playbackState.mode === "elevenlabs" && elevenLabsAudio) {
+        if (typeof elevenLabsAudio.pause === "function") {
+          elevenLabsAudio.pause();
+        }
+        playbackState.elapsed = elevenLabsAudio.currentTime || playbackState.elapsed;
+      }
+
+      if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.pause();
+      }
+    }
+
+    leadList.addEventListener("click", (event) => {
+      const row = event.target.closest(".lead-row");
+      if (row) {
+        openDrawer(row.dataset.leadId);
+      }
+    });
+
+    document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
+    document.getElementById("backdrop").addEventListener("click", closeDrawer);
+    playButton.addEventListener("click", playBriefing);
+    pauseButton.addEventListener("click", pauseBriefing);
+    document.getElementById("readButton").addEventListener("click", (event) => {
+      const isOpen = textPanel.classList.toggle("is-open");
+      event.currentTarget.setAttribute("aria-pressed", String(isOpen));
+    });
+    document.getElementById("shareButton").addEventListener("click", async () => {
+      const lead = getSelectedLead();
+      const shareText = `${lead.name} briefing: ${audioScript.textContent}`;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(shareText);
+          showToast("Briefing copied for sharing.");
+          return;
+        } catch (error) {
+          // Clipboard access can be blocked in local browser previews.
+        }
+      }
+      showToast("Briefing ready to share.");
+    });
+    document.getElementById("helpfulButton").addEventListener("click", (event) => {
+      document.getElementById("notHelpfulButton").classList.remove("is-selected");
+      event.currentTarget.classList.add("is-selected");
+      showToast("Marked as helpful.");
+    });
+    document.getElementById("notHelpfulButton").addEventListener("click", (event) => {
+      document.getElementById("helpfulButton").classList.remove("is-selected");
+      event.currentTarget.classList.add("is-selected");
+      showToast("Feedback captured.");
+    });
+    document.getElementById("regenButton").addEventListener("click", () => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      stopProgress();
+      activeVariant = (activeVariant + 1) % variants.length;
+      renderDrawer();
+      updatedAt.textContent = "Last updated: just now";
+      showToast("Briefing regenerated from latest lead signals.");
+    });
+
+    renderLeadsList();
+    loadVoiceConfig();
+    renderDrawer();
+  </script>
+</body>
+</html>
