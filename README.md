@@ -26,11 +26,15 @@ The idea: before calling a lead, the agent gets a 30-second AI briefing, Lead DN
 npm start
 ```
 
+On macOS, you can also double-click `start-demo.command`.
+
 Then open:
 
 - Dashboard: `http://127.0.0.1:4173/ai-lead-briefing-prototype.html`
 - CC Agent panel: `http://127.0.0.1:4173/cc-agent-ai-briefing-panel.html`
 - Sales app: `http://127.0.0.1:4173/sales-agent-ai-briefing-app.html`
+
+For audio, do not open the HTML with `file://`. Use the localhost URLs above so the Listen buttons can reach the ElevenLabs proxy.
 
 ## ElevenLabs Voice
 
@@ -42,6 +46,15 @@ cp .env.example .env
 
 Add the key locally, then run the demo server. The default voice ID is configured for the preferred Indian female voice.
 
+The demo defaults to this voice:
+
+```bash
+ELEVENLABS_VOICE_ID=gHu9GtaHOXcSqFTK06ux
+ELEVENLABS_API_BASE_URL=https://api.in.residency.elevenlabs.io/v1
+```
+
+If audio is unavailable, confirm the local server is running and the key has `text_to_speech` access for the selected repository/demo environment.
+
 ## Prototype Highlights
 
 - 30-second AI Lead Briefing inspired by Google AI Catch Up
@@ -50,4 +63,3 @@ Add the key locally, then run the demo server. The default voice ID is configure
 - Language selection in sales app: English, Hindi, Marathi, Kannada, Telugu
 - Dummy data across Genie calls, Genie chats, agent calls, site visits, notes, dispositions, and inventory interactions
 - Conversion score explanation based on interest, objection, purchase, and inventory signals
-

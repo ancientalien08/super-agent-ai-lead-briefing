@@ -587,10 +587,9 @@
     }
 
     .ai-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
       margin-bottom: 18px;
     }
 
@@ -598,6 +597,7 @@
       display: flex;
       gap: 12px;
       min-width: 0;
+      max-width: 360px;
     }
 
     .ai-logo {
@@ -615,6 +615,7 @@
     .ai-title h2 {
       margin: 0;
       font-size: 20px;
+      line-height: 1.1;
       font-weight: 850;
     }
 
@@ -630,9 +631,9 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      flex: 0 0 auto;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      justify-content: flex-start;
+      width: 100%;
     }
 
     .primary-pill,
@@ -1695,6 +1696,25 @@
       return map[value] ?? fallback;
     }
 
+    function apiUrl(path) {
+      return location.protocol === "file:" ? `http://127.0.0.1:4173${path}` : path;
+    }
+
+    async function audioErrorMessage(response) {
+      let message = `Voice endpoint returned ${response.status}.`;
+      try {
+        const body = await response.json();
+        const detail = typeof body.detail === "string" ? body.detail.slice(0, 140) : "";
+        message = body.error ? body.error : message;
+        if (detail) {
+          message = `${message} ${detail}`;
+        }
+      } catch (error) {
+        // Keep the HTTP status message when the response is not JSON.
+      }
+      return message;
+    }
+
     function scoreBreakdown(lead) {
       const siteVisitLift = Math.min(24, lead.siteVisits * 8);
       const interestScore = clamp(
@@ -1880,7 +1900,7 @@
 
       try {
         if (audio && !audioObjectUrl) {
-          const response = await fetch("/api/lead-briefing-audio", {
+          const response = await fetch(apiUrl("/api/lead-briefing-audio"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -1890,7 +1910,7 @@
             })
           });
           if (!response.ok) {
-            throw new Error("Voice endpoint unavailable");
+            throw new Error(await audioErrorMessage(response));
           }
           const blob = await response.blob();
           audioObjectUrl = URL.createObjectURL(blob);
@@ -1902,12 +1922,8 @@
           audioSeconds = Number.isFinite(audio.duration) && audio.duration > 0 ? Math.min(30, Math.max(20, audio.duration)) : audioSeconds;
           els.audioDuration.textContent = formatDuration(audioSeconds);
           startProgress(() => audio.currentTime);
-        } else if ("speechSynthesis" in window) {
-          const utterance = new SpeechSynthesisUtterance(currentBriefing.script);
-          utterance.rate = 1.04;
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(utterance);
-          startProgress();
+        } else {
+          throw new Error("No ElevenLabs audio path available");
         }
 
         els.listenButton.disabled = false;
@@ -1917,7 +1933,10 @@
       } catch (error) {
         els.listenButton.disabled = false;
         els.listenButton.innerHTML = '<span class="play-glyph" aria-hidden="true"></span><span>Listen</span>';
-        showToast("Voice unavailable. Text summary is ready.");
+        const message = /fetch|network|failed/i.test(error.message)
+          ? "Start the demo server first: double-click start-demo.command."
+          : error.message;
+        showToast(message);
       }
     }
 

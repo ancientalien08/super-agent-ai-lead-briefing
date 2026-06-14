@@ -1322,6 +1322,25 @@
       return map[value] ?? fallback;
     }
 
+    function apiUrl(path) {
+      return location.protocol === "file:" ? `http://127.0.0.1:4173${path}` : path;
+    }
+
+    async function audioErrorMessage(response) {
+      let message = `Voice endpoint returned ${response.status}.`;
+      try {
+        const body = await response.json();
+        const detail = typeof body.detail === "string" ? body.detail.slice(0, 140) : "";
+        message = body.error ? body.error : message;
+        if (detail) {
+          message = `${message} ${detail}`;
+        }
+      } catch (error) {
+        // Keep the HTTP status message when the response is not JSON.
+      }
+      return message;
+    }
+
     function scoreBreakdown() {
       const siteVisitLift = Math.min(24, lead.siteVisits * 8);
       const interestScore = clamp(
@@ -1444,8 +1463,8 @@
       els.listen.innerHTML = '<span class="play-glyph" aria-hidden="true"></span><span>Loading</span>';
 
       try {
-        if (audio && !audioObjectUrl && location.protocol !== "file:") {
-          const response = await fetch("/api/lead-briefing-audio", {
+        if (audio && !audioObjectUrl) {
+          const response = await fetch(apiUrl("/api/lead-briefing-audio"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -1455,7 +1474,7 @@
             })
           });
           if (!response.ok) {
-            throw new Error("Voice endpoint unavailable");
+            throw new Error(await audioErrorMessage(response));
           }
           const blob = await response.blob();
           audioObjectUrl = URL.createObjectURL(blob);
@@ -1467,14 +1486,8 @@
           audioSeconds = Number.isFinite(audio.duration) && audio.duration > 0 ? Math.min(30, Math.max(20, audio.duration)) : audioSeconds;
           els.audioDuration.textContent = formatDuration(audioSeconds);
           startProgress(() => audio.currentTime);
-        } else if ("speechSynthesis" in window) {
-          const utterance = new SpeechSynthesisUtterance(briefing.script);
-          utterance.rate = 1.04;
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(utterance);
-          startProgress();
         } else {
-          throw new Error("No audio path available");
+          throw new Error("No ElevenLabs audio path available");
         }
 
         els.listen.disabled = false;
@@ -1484,7 +1497,10 @@
       } catch (error) {
         els.listen.disabled = false;
         els.listen.innerHTML = '<span class="play-glyph" aria-hidden="true"></span><span>Listen</span>';
-        showToast("Text summary is ready. Voice needs the local server.");
+        const message = /fetch|network|failed/i.test(error.message)
+          ? "Start the demo server first: double-click start-demo.command."
+          : error.message;
+        showToast(message);
       }
     }
 

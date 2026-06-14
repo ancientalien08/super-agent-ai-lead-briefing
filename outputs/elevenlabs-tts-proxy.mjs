@@ -1,9 +1,37 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
+
+function loadLocalEnv() {
+  const envPaths = [join(process.cwd(), ".env"), join(root, "..", ".env")];
+  for (const envPath of envPaths) {
+    if (!existsSync(envPath)) {
+      continue;
+    }
+
+    const lines = readFileSync(envPath, "utf8").split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#") || !trimmed.includes("=")) {
+        continue;
+      }
+
+      const [key, ...rest] = trimmed.split("=");
+      if (!key || process.env[key]) {
+        continue;
+      }
+
+      process.env[key] = rest.join("=").replace(/^['"]|['"]$/g, "");
+    }
+  }
+}
+
+loadLocalEnv();
+
 const port = Number(process.env.PORT || 4173);
 const apiKey = process.env.ELEVENLABS_API_KEY;
 const voiceId = process.env.ELEVENLABS_VOICE_ID || "gHu9GtaHOXcSqFTK06ux";
@@ -36,9 +64,22 @@ const contentTypes = {
 function sendJson(response, status, body) {
   response.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store"
+    "Cache-Control": "no-store",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
   });
   response.end(JSON.stringify(body));
+}
+
+function sendOptions(response) {
+  response.writeHead(204, {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400"
+  });
+  response.end();
 }
 
 async function readRequestJson(request) {
@@ -117,7 +158,8 @@ async function handleAudio(request, response) {
   response.writeHead(200, {
     "Content-Type": "audio/mpeg",
     "Content-Length": audio.length,
-    "Cache-Control": "no-store"
+    "Cache-Control": "no-store",
+    "Access-Control-Allow-Origin": "*"
   });
   response.end(audio);
 }
@@ -156,6 +198,11 @@ async function handleStatic(request, response) {
 }
 
 const server = createServer((request, response) => {
+  if (request.method === "OPTIONS") {
+    sendOptions(response);
+    return;
+  }
+
   if ((request.url || "").startsWith("/api/lead-briefing-audio")) {
     handleAudio(request, response).catch((error) => {
       sendJson(response, 500, {
